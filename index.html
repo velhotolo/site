@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Old Fool — Indie Dev, 3D Tools &amp; Lightweight Software</title>
+  <meta name="description" content="The Old Fool's indie studio: The Bosana Tales, Old Fool's IDE, MeshWright 3D, Sculptizer Studio, Code Vault Studio, and more to come." />
+  <style>
+    :root {
+      --bg:            #0f1115;
+      --bg-elev:       #161920;
+      --bg-card:       #1c2029;
+      --bg-card-hover: #222733;
+      --border:        rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(235, 174, 46, 0.35);
+      --amber:         #ebae2e;
+      --amber-bright:  #f9c851;
+      --amber-glow:    rgba(235, 174, 46, 0.14);
+      --cyan:          #45d4c2;
+      --blue:          #66bfff;
+      --purple:        #b380ff;
+      --green:         #52c47a;
+      --text:          #edf0f7;
+      --text-muted:    #9aa3b2;
+      --text-dark:     #121418;
+      --radius:        14px;
+      --radius-sm:     9px;
+      --font-sans:     "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-mono:     "JetBrains Mono", "Fira Code", "DejaVu Sans Mono", Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 18% 0%, rgba(235, 174, 46, 0.09), transparent 42%),
+        radial-gradient(circle at 85% 15%, rgba(69, 212, 194, 0.06), transparent 38%),
+        linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.65;
+      min-height: 100vh;
+    }
+
+    a { color: inherit; }
+
+    /* Top Navigation */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(15, 17, 21, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--amber), #b87c10);
+      color: var(--text-dark);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      box-shadow: 0 4px 14px rgba(235, 174, 46, 0.3);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .brand-name {
+      font-weight: 800;
+      font-size: 1.02rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--amber);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .nav-cta {
+      background: var(--amber-glow) !important;
+      color: var(--amber-bright) !important;
+      border: 1px solid var(--border-strong);
+    }
+
+    .nav-cta:hover {
+      background: rgba(235, 174, 46, 0.24) !important;
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 56px 24px 80px;
+    }
+
+    /* Hero */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.25fr 0.9fr;
+      gap: 36px;
+      align-items: center;
+      margin-bottom: 72px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--amber);
+      background: var(--amber-glow);
+      border: 1px solid var(--border-strong);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.2rem, 4.4vw, 3.4rem);
+      line-height: 1.08;
+      font-weight: 850;
+      letter-spacing: -0.025em;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 span {
+      background: linear-gradient(90deg, var(--amber-bright), #ff9e42);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-lead {
+      font-size: 1.08rem;
+      color: var(--text-muted);
+      max-width: 600px;
+      margin-bottom: 26px;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 26px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: var(--radius-sm);
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--bg-card-hover);
+      border-color: rgba(255, 255, 255, 0.18);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--amber-bright), var(--amber));
+      color: var(--text-dark);
+      border-color: transparent;
+      box-shadow: 0 6px 20px rgba(235, 174, 46, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #ffd46b, var(--amber-bright));
+      border-color: transparent;
+    }
+
+    .btn-green {
+      background: var(--green);
+      color: #08170d;
+      border-color: transparent;
+    }
+
+    .btn-green:hover {
+      background: #63d48a;
+      border-color: transparent;
+    }
+
+    .btn-sm {
+      padding: 8px 14px;
+      font-size: 0.84rem;
+    }
+
+    /* Social Icon Bar */
+    .social-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .social-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.15s ease, border-color 0.15s ease, transform 0.15s ease, background 0.15s ease;
+    }
+
+    .social-icon svg {
+      width: 20px;
+      height: 20px;
+      fill: currentColor;
+    }
+
+    .social-icon:hover {
+      color: var(--amber-bright);
+      border-color: var(--border-strong);
+      background: var(--bg-card);
+      transform: translateY(-2px);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Hero Side Panel */
+    .workshop-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .workshop-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--amber), var(--cyan), var(--purple));
+    }
+
+    .workshop-title {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--amber);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 14px;
+    }
+
+    .stat-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+    }
+
+    .stat-num {
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .workshop-quote {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      background: rgba(0, 0, 0, 0.28);
+      border-left: 3px solid var(--amber);
+      padding: 12px 14px;
+      border-radius: 0 8px 8px 0;
+    }
+
+    /* Section Headers */
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 28px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .section-head h2 {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+    }
+
+    .section-head h2 span {
+      color: var(--amber);
+    }
+
+    .section-head p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    /* Project Cards Grid */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 22px;
+      margin-bottom: 72px;
+    }
+
+    .project-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .project-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-3px);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.4);
+    }
+
+    .project-card.featured {
+      grid-column: span 2;
+      background: linear-gradient(180deg, rgba(235, 174, 46, 0.05), var(--bg-elev) 36%);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+    }
+
+    .badge-amber  { color: var(--amber-bright); border-color: rgba(235, 174, 46, 0.38); background: rgba(235, 174, 46, 0.10); }
+    .badge-green  { color: var(--green);        border-color: rgba(82, 196, 122, 0.35); background: rgba(82, 196, 122, 0.10); }
+    .badge-cyan   { color: var(--cyan);         border-color: rgba(69, 212, 194, 0.35); background: rgba(69, 212, 194, 0.10); }
+    .badge-purple { color: var(--purple);       border-color: rgba(179, 128, 255, 0.35); background: rgba(179, 128, 255, 0.10); }
+    .badge-blue   { color: var(--blue);         border-color: rgba(102, 191, 255, 0.35); background: rgba(102, 191, 255, 0.10); }
+
+    .project-card h3 {
+      font-size: 1.38rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+
+    .project-card p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+    }
+
+    .project-card p:last-child { margin-bottom: 0; }
+
+    .tag-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .tag {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Donation Box */
+    .donate-panel {
+      background: linear-gradient(135deg, rgba(235, 174, 46, 0.08), var(--bg-elev) 55%);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 32px;
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 28px;
+      align-items: center;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.4);
+    }
+
+    .donate-panel h3 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--amber-bright);
+      margin-bottom: 10px;
+    }
+
+    .donate-panel p {
+      color: var(--text-muted);
+      font-size: 0.96rem;
+    }
+
+    .donate-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .donate-widgets {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .pix-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .pix-label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .pix-key {
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      color: var(--amber-bright);
+      word-break: break-all;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--bg-elev);
+      padding: 32px 24px;
+    }
+
+    .footer-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .footer-inner strong { color: var(--amber); }
+
+    @media (max-width: 920px) {
+      .hero, .donate-panel { grid-template-columns: 1fr; }
+      .projects-grid { grid-template-columns: 1fr; }
+      .project-card.featured { grid-column: span 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP NAVIGATION -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="brand">
+        <span class="brand-mark">OF</span>
+        <span class="brand-text">
+          <span class="brand-name">The Old Fool</span>
+          <span class="brand-sub">Indie Dev &amp; 3D Toolmaker</span>
+        </span>
+      </a>
+      <nav class="nav-links">
+        <a href="#bosana-tales">Bosana Tales</a>
+        <a href="#old-fools-ide">IDE</a>
+        <a href="#meshwright">MeshWright 3D</a>
+        <a href="#sculptizer">Sculptizer</a>
+        <a href="#code-vault">Code Vault</a>
+        <a href="#donate" class="nav-cta">Support</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+
+    <!-- HERO -->
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Independent Workshop • Zero Bloat</div>
+        <h1>Games, 3D tools &amp; lean software crafted by <span>The Old Fool</span>.</h1>
+        <p class="hero-lead">
+          Ten years of 3D artistry meet a passion for lightweight, distraction-free Lua and LÖVE2D engineering.
+          No telemetry, no gigabytes of bloat — just honest indie games and practical tools built to ship real work.
+        </p>
+
+        <div class="hero-actions">
+          <a href="#projects" class="btn btn-primary">Explore Projects</a>
+          <a href="#donate" class="btn">Support the Workshop</a>
+        </div>
+
+        <!-- SOCIAL & STORE ICONS -->
+        <div class="social-bar" aria-label="Social and Store Links">
+          <!-- itch.io -->
+          <a class="social-icon" href="https://oldfoolcoding.itch.io/" target="_blank" rel="noopener noreferrer" title="itch.io" aria-label="itch.io">
+            <svg viewBox="0 0 24 24"><path d="M3.13 1.34C2.08 1.96 1.04 3.43 1 4.5v1.3c0 1.65 1.38 3.1 2.9 3.1 1.66 0 3.04-1.38 3.04-3.02 0 1.64 1.34 3.02 3 3.02s2.95-1.38 2.95-3.02c0 1.64 1.38 3.02 3.04 3.02 1.66 0 2.99-1.38 2.99-3.02 0 1.64 1.38 3.02 2.9 3.02 1.52 0 2.9-1.45 2.9-3.1V4.5c-.04-1.07-1.08-2.54-2.13-3.16C20.54.82 16.58.78 12 .78c-4.58 0-8.54.04-8.87.56zM12 10.6c-.92 1.15-2.37 1.7-3.65 1.7-1.26 0-2.4-.56-3.14-1.56-.52.66-1.26 1.14-2.08 1.36-.12 2.4-.2 6.8.32 8.7.56 1.98 3.44 2.42 8.55 2.42s7.99-.44 8.55-2.42c.52-1.9.44-6.3.32-8.7-.82-.22-1.56-.7-2.08-1.36-.74 1-1.88 1.56-3.14 1.56-1.28 0-2.73-.55-3.65-1.7zm-3.1 2.75h1.85v1.85h2.5v-1.85h1.85v4.8h-1.85v-1.4h-2.5v1.4H8.9v-4.8z"/></svg>
+          </a>
+          <!-- Gumroad -->
+          <a class="social-icon" href="https://oldfool.gumroad.com" target="_blank" rel="noopener noreferrer" title="Gumroad" aria-label="Gumroad">
+            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 16.2c-3.42 0-6.2-2.78-6.2-6.2S8.58 5.8 12 5.8c1.92 0 3.63.88 4.77 2.25l-2.06 1.65A3.55 3.55 0 0 0 12 8.4a3.6 3.6 0 1 0 3.45 4.6H12v-2.4h6.12c.06.45.08.92.08 1.4 0 3.42-2.78 6.2-6.2 6.2z"/></svg>
+          </a>
+          <!-- GitHub -->
+          <a class="social-icon" href="https://github.com/velhotolo" target="_blank" rel="noopener noreferrer" title="GitHub" aria-label="GitHub">
+            <svg viewBox="0 0 24 24"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.27-.01-1-.02-1.96-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.05 11.05 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.07.78 2.15 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          </a>
+          <!-- Reddit -->
+          <a class="social-icon" href="https://www.reddit.com/user/oldfoolcoding/" target="_blank" rel="noopener noreferrer" title="Reddit" aria-label="Reddit">
+            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5.8 11.33c.03.22.05.45.05.68 0 2.74-3.19 4.96-7.12 4.96S3.6 16.75 3.6 14.01c0-.23.02-.46.06-.68a1.48 1.48 0 0 1-.66-1.23 1.5 1.5 0 0 1 2.55-1.08 7.36 7.36 0 0 1 4.02-1.26l.76-3.57a.36.36 0 0 1 .43-.28l2.52.53a1.08 1.08 0 1 1-.14.71l-2.2-.46-.67 3.16a7.3 7.3 0 0 1 3.92 1.25 1.5 1.5 0 0 1 2.56 1.08c0 .5-.25.95-.65 1.17zM9.4 13.1a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zm5.2 0a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zm-4.55 3.6c-.18-.18-.18-.47 0-.65.18-.18.47-.18.65 0 .64.64 1.96.69 2.6 0 .18-.18.47-.18.65 0 .18.18.18.47 0 .65-.98.98-2.92.98-3.9 0z"/></svg>
+          </a>
+          <!-- Mastodon -->
+          <a class="social-icon" rel="me" href="https://mastodon.gamedev.place/@oldfoolcoding" target="_blank" title="Mastodon" aria-label="Mastodon">
+            <svg viewBox="0 0 24 24"><path d="M21.327 8.566c0-4.339-2.843-5.61-2.843-5.61-1.433-.658-3.894-.935-6.451-.956h-.063c-2.557.021-5.016.298-6.45.956 0 0-2.843 1.272-2.843 5.61 0 .993-.019 2.181.012 3.441.103 4.243.778 8.425 4.701 9.463 1.809.479 3.362.579 4.612.51 2.268-.126 3.541-.809 3.541-.809l-.075-1.646s-1.621.511-3.441.449c-1.804-.062-3.707-.194-3.999-2.409a4.523 4.523 0 0 1-.04-.621s1.77.433 4.014.536c1.372.063 2.658-.08 3.965-.236 2.506-.299 4.688-1.843 4.962-3.254.434-2.223.398-5.424.398-5.424zm-3.353 5.59h-2.081V9.057c0-1.075-.452-1.62-1.357-1.62-1 0-1.501.647-1.501 1.927v2.791h-2.069V9.364c0-1.28-.501-1.927-1.502-1.927-.905 0-1.357.546-1.357 1.62v5.099H6.026V8.903c0-1.074.273-1.927.823-2.558.566-.631 1.307-.955 2.228-.955 1.065 0 1.872.409 2.405 1.228l.518.869.519-.869c.533-.819 1.34-1.228 2.405-1.228.92 0 1.662.324 2.228.955.55.631.822 1.484.822 2.558v5.253z"/></svg>
+            <span class="sr-only">Mastodon</span>
+          </a>
+          <!-- X (@oldfoolcoding) -->
+          <a class="social-icon" href="https://x.com/oldfoolcoding" target="_blank" rel="noopener noreferrer" title="@oldfoolcoding on X" aria-label="X (@oldfoolcoding)">
+            <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          </a>
+          <!-- Bluesky -->
+          <a class="social-icon" href="https://bsky.app/profile/oldfoolcoding.bsky.social" target="_blank" rel="noopener noreferrer" title="Bluesky" aria-label="Bluesky">
+            <svg viewBox="0 0 24 24"><path d="M5.202 2.857C7.954 4.922 10.913 9.11 12 11.358c1.087-2.247 4.046-6.436 6.798-8.501C20.783 1.366 24 .213 24 3.883c0 .732-.42 6.156-.667 7.037-.856 3.061-3.978 3.842-6.755 3.37 4.854.826 6.089 3.562 3.422 6.299-5.065 5.196-7.28-1.304-7.847-2.97-.104-.305-.152-.448-.153-.327 0-.121-.05.022-.153.327-.568 1.666-2.782 8.166-7.847 2.97-2.667-2.737-1.432-5.473 3.422-6.3-2.777.473-5.899-.308-6.755-3.369C.42 10.04 0 4.615 0 3.883c0-3.67 3.217-2.517 5.202-1.026z"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- WORKSHOP OVERVIEW CARD -->
+      <aside class="workshop-card">
+        <div class="workshop-title">Workshop Telemetry</div>
+        <div class="stat-list">
+          <div class="stat-item">
+            <div class="stat-num">10+ yrs</div>
+            <div class="stat-label">3D Artistry Background</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">5</div>
+            <div class="stat-label">Active Indie Projects</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">LÖVE2D</div>
+            <div class="stat-label">Lua &amp; FFI Core Stack</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">0 KB</div>
+            <div class="stat-label">Telemetry or Bloat</div>
+          </div>
+        </div>
+        <div class="workshop-quote">
+          "Build the tools you wish existed, decouple the monolith, and ship something real."
+        </div>
+      </aside>
+    </section>
+
+    <!-- PROJECTS SECTION -->
+    <section id="projects">
+      <div class="section-head">
+        <div>
+          <h2>The <span>Projects</span></h2>
+          <p>Games, 3D modeling &amp; sculpting experiments, and everyday developer utilities.</p>
+        </div>
+      </div>
+
+      <div class="projects-grid">
+
+        <!-- 1. THE BOSANA TALES -->
+        <article id="bosana-tales" class="project-card">
+          <div>
+            <div class="card-top">
+              <span class="badge badge-green">Out Now • Free</span>
+              <span class="badge badge-amber">Retro RPG • First Game</span>
+            </div>
+            <h3>The Bosana Tales</h3>
+            <p>
+              My very first complete game, born right after finishing Udemy courses and working through
+              <strong>Sheepolution's How to LÖVE</strong>. What started as a single, sprawling monolithic file
+              slowly evolved into a clean, modular RPG architecture as I refactored and decoupled combat,
+              procedural floors, inventory, dialogues, skills, and persistence piece by piece.
+            </p>
+            <p>
+              Inspired by classic turn-based dungeon crawlers, it features 36 procedural floors across 6 biomes,
+              freeform character building, d6 combat, and zero copyrighted IP.
+            </p>
+            <div class="tag-row">
+              <span class="tag">LÖVE 11.5</span>
+              <span class="tag">Procedural Dungeon</span>
+              <span class="tag">Turn-Based</span>
+            </div>
+          </div>
+          <div class="card-actions">
+            <a href="https://oldfoolcoding.itch.io/the-bosana-tales" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Play on itch.io</a>
+          </div>
+        </article>
+
+        <!-- 2. CODE VAULT STUDIO -->
+        <article id="code-vault" class="project-card">
+          <div>
+            <div class="card-top">
+              <span class="badge badge-cyan">Developer Utility</span>
+            </div>
+            <h3>Code Vault Studio</h3>
+            <p>
+              I kept catching myself jotting down reusable functions, math formulas, and tricky syntax on scraps
+              of paper scattered across my desk. Instead of losing another good idea to a coffee stain, I built
+              a dedicated digital <strong>snippet vault</strong>.
+            </p>
+            <p>
+              Code Vault Studio turns those loose notes into a fast, searchable, always-at-hand library of
+              battle-tested code blocks — built to keep your best patterns one click away while you work.
+            </p>
+            <div class="tag-row">
+              <span class="tag">Snippet Manager</span>
+              <span class="tag">Fast Search</span>
+              <span class="tag">Offline-First</span>
+            </div>
+          </div>
+          <div class="card-actions">
+            <a href="https://oldfoolcoding.itch.io/code-vault-studio" target="_blank" rel="noopener noreferrer" class="btn btn-sm">itch.io</a>
+          </div>
+        </article>
+
+        <!-- 3. OLD FOOL'S IDE (FEATURED / READY) -->
+        <article id="old-fools-ide" class="project-card featured">
+          <div>
+            <div class="card-top">
+              <span class="badge badge-green">Ready &amp; Available</span>
+              <span class="badge badge-blue">Lua • Luau • Kotlin</span>
+            </div>
+            <h3>Old Fool's IDE</h3>
+            <p>
+              A finished, zero-bloat workstation IDE built in pure Lua and LÖVE2D for developers who want
+              instant startup, crisp beveled panels, integrated Lua terminal execution (<code>F7</code>),
+              one-key Roblox Rojo live-sync (<code>F6</code> / <code>F5</code>), and async background Kotlin/Gradle builds —
+              without gigabytes of Electron overhead.
+            </p>
+            <div class="tag-row">
+              <span class="tag">Split-Screen (F2)</span>
+              <span class="tag">Integrated Terminal (F3)</span>
+              <span class="tag">Rojo Live-Sync</span>
+              <span class="tag">Async Kotlin Builds</span>
+              <span class="tag">Linux • Windows • macOS</span>
+            </div>
+          </div>
+          <div class="card-actions">
+            <a href="https://github.com/velhotolo/oldfoolside/releases/tag/IDE" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Download Linux, Windows and Mac</a>
+          </div>
+        </article>
+
+        <!-- 4. MESHWRIGHT 3D -->
+        <article id="meshwright" class="project-card">
+          <div>
+            <div class="card-top">
+              <span class="badge badge-amber">3D Modeling • Free</span>
+            </div>
+            <h3>MeshWright 3D</h3>
+            <p>
+              After spending <strong>10 years as a 3D artist</strong>, I finally had the chance to build my own
+              polygonal modeling and retopology tool from scratch. It packs classic subdivision workflows,
+              edge-loop tools, live-surface retopology, and custom GLSL shading into a lean LÖVE2D package.
+            </p>
+            <p>
+              I originally planned to sell MeshWright 3D — but looking at giants like Blender, Silo, and other
+              established tools, I decided to <strong>release it completely for free</strong> so anyone can pick it up,
+              learn from it, or use it as a lightweight modeling companion.
+            </p>
+            <div class="tag-row">
+              <span class="tag">Polygonal Modeling</span>
+              <span class="tag">Quad-Draw Retopo</span>
+              <span class="tag">LuaJIT FFI</span>
+            </div>
+          </div>
+          <div class="card-actions">
+            <a href="https://oldfoolcoding.itch.io/meshwright3d" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Get it Free</a>
+          </div>
+        </article>
+
+        <!-- 5. SCULPTIZER STUDIO -->
+        <article id="sculptizer" class="project-card">
+          <div>
+            <div class="card-top">
+              <span class="badge badge-purple">Experimental Lab</span>
+            </div>
+            <h3>Sculptizer Studio</h3>
+            <p>
+              An open technical experiment pushing how far a lightweight LuaJIT + LÖVE2D engine can go with
+              real-time 3D digital sculpting. I'm actively testing flat <strong>FFI memory buffers</strong>,
+              real-time brush falloffs, dynamic vertex &amp; normal recalculation, and fast GPU mesh uploads.
+            </p>
+            <p>
+              Because it's a live playground for 3D tech, <strong>the more people test it, push it, and share feedback,
+              the better it gets</strong>.
+            </p>
+            <div class="tag-row">
+              <span class="tag">3D Sculpting</span>
+              <span class="tag">LuaJIT FFI</span>
+              <span class="tag">GLSL Shaders</span>
+              <span class="tag">Open Testing</span>
+            </div>
+          </div>
+          <div class="card-actions">
+            <a href="https://github.com/velhotolo/Sculptizer/releases/tag/sculpting" target="_blank" rel="noopener noreferrer" class="btn btn-sm">Try the Experiment</a>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- DONATIONS -->
+    <section id="donate">
+      <div class="section-head">
+        <div>
+          <h2>Support <span>The Old Fool</span></h2>
+          <p>Free tools, open experiments, and independent games.</p>
+        </div>
+      </div>
+
+      <div class="donate-panel">
+        <div>
+          <h3>Keep the indie workshop running.</h3>
+          <p>
+            Most of my tools are free and built independently with zero corporate backing. If any of these
+            projects helped your workflow, inspired your own game, or saved you time, consider buying me a
+            coffee or sending a donation. Every contribution directly funds new features, fixes, and future releases.
+          </p>
+        </div>
+
+        <div class="donate-actions">
+          <div class="donate-widgets">
+            <script type="text/javascript" src="https://storage.ko-fi.com/cdn/widget/Widget_2.js"></script>
+            <script type="text/javascript">
+              kofiwidget2.init('Support me on Ko-fi', '#ebae2e', 'Z6M32CFREL');
+              kofiwidget2.draw();
+            </script>
+
+            <form action="https://www.paypal.com/donate" method="post" target="_blank">
+              <input type="hidden" name="hosted_button_id" value="YEM46VT5VJBGL" />
+              <input type="image" src="https://www.paypalobjects.com/en_US/i/btn/btn_donateCC_LG.gif" border="0" name="submit" title="PayPal - The safer, easier way to pay online!" alt="Donate with PayPal button" />
+              <img alt="" border="0" src="https://www.paypal.com/en_BR/i/scr/pixel.gif" width="1" height="1" />
+            </form>
+          </div>
+
+          <div class="pix-box">
+            <div>
+              <span class="pix-label">PIX (Brazil — Instant)</span>
+              <span class="pix-key" id="pixKeyText">8f74f643-1d26-4f1f-bfda-e45e6a7e0ba8</span>
+            </div>
+            <button type="button" id="copyPixBtn" class="btn btn-green btn-sm">Copy Pix</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-inner">
+      <div><strong>The Old Fool</strong> — Indie Games, 3D Tools &amp; Lightweight Software</div>
+      <div class="social-bar">
+        <a class="social-icon" href="https://oldfoolcoding.itch.io/" target="_blank" rel="noopener noreferrer" title="itch.io" aria-label="itch.io">
+          <svg viewBox="0 0 24 24"><path d="M3.13 1.34C2.08 1.96 1.04 3.43 1 4.5v1.3c0 1.65 1.38 3.1 2.9 3.1 1.66 0 3.04-1.38 3.04-3.02 0 1.64 1.34 3.02 3 3.02s2.95-1.38 2.95-3.02c0 1.64 1.38 3.02 3.04 3.02 1.66 0 2.99-1.38 2.99-3.02 0 1.64 1.38 3.02 2.9 3.02 1.52 0 2.9-1.45 2.9-3.1V4.5c-.04-1.07-1.08-2.54-2.13-3.16C20.54.82 16.58.78 12 .78c-4.58 0-8.54.04-8.87.56zM12 10.6c-.92 1.15-2.37 1.7-3.65 1.7-1.26 0-2.4-.56-3.14-1.56-.52.66-1.26 1.14-2.08 1.36-.12 2.4-.2 6.8.32 8.7.56 1.98 3.44 2.42 8.55 2.42s7.99-.44 8.55-2.42c.52-1.9.44-6.3.32-8.7-.82-.22-1.56-.7-2.08-1.36-.74 1-1.88 1.56-3.14 1.56-1.28 0-2.73-.55-3.65-1.7zm-3.1 2.75h1.85v1.85h2.5v-1.85h1.85v4.8h-1.85v-1.4h-2.5v1.4H8.9v-4.8z"/></svg>
+        </a>
+        <a class="social-icon" href="https://oldfool.gumroad.com" target="_blank" rel="noopener noreferrer" title="Gumroad" aria-label="Gumroad">
+          <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 16.2c-3.42 0-6.2-2.78-6.2-6.2S8.58 5.8 12 5.8c1.92 0 3.63.88 4.77 2.25l-2.06 1.65A3.55 3.55 0 0 0 12 8.4a3.6 3.6 0 1 0 3.45 4.6H12v-2.4h6.12c.06.45.08.92.08 1.4 0 3.42-2.78 6.2-6.2 6.2z"/></svg>
+        </a>
+        <a class="social-icon" href="https://github.com/velhotolo" target="_blank" rel="noopener noreferrer" title="GitHub" aria-label="GitHub">
+          <svg viewBox="0 0 24 24"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.27-.01-1-.02-1.96-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.05 11.05 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.07.78 2.15 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+        </a>
+        <a class="social-icon" href="https://www.reddit.com/user/oldfoolcoding/" target="_blank" rel="noopener noreferrer" title="Reddit" aria-label="Reddit">
+          <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5.8 11.33c.03.22.05.45.05.68 0 2.74-3.19 4.96-7.12 4.96S3.6 16.75 3.6 14.01c0-.23.02-.46.06-.68a1.48 1.48 0 0 1-.66-1.23 1.5 1.5 0 0 1 2.55-1.08 7.36 7.36 0 0 1 4.02-1.26l.76-3.57a.36.36 0 0 1 .43-.28l2.52.53a1.08 1.08 0 1 1-.14.71l-2.2-.46-.67 3.16a7.3 7.3 0 0 1 3.92 1.25 1.5 1.5 0 0 1 2.56 1.08c0 .5-.25.95-.65 1.17zM9.4 13.1a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zm5.2 0a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zm-4.55 3.6c-.18-.18-.18-.47 0-.65.18-.18.47-.18.65 0 .64.64 1.96.69 2.6 0 .18-.18.47-.18.65 0 .18.18.18.47 0 .65-.98.98-2.92.98-3.9 0z"/></svg>
+        </a>
+        <!-- Mastodon -->
+        <a class="social-icon" rel="me" href="https://mastodon.gamedev.place/@oldfoolcoding" target="_blank" title="Mastodon" aria-label="Mastodon">
+          <svg viewBox="0 0 24 24"><path d="M21.327 8.566c0-4.339-2.843-5.61-2.843-5.61-1.433-.658-3.894-.935-6.451-.956h-.063c-2.557.021-5.016.298-6.45.956 0 0-2.843 1.272-2.843 5.61 0 .993-.019 2.181.012 3.441.103 4.243.778 8.425 4.701 9.463 1.809.479 3.362.579 4.612.51 2.268-.126 3.541-.809 3.541-.809l-.075-1.646s-1.621.511-3.441.449c-1.804-.062-3.707-.194-3.999-2.409a4.523 4.523 0 0 1-.04-.621s1.77.433 4.014.536c1.372.063 2.658-.08 3.965-.236 2.506-.299 4.688-1.843 4.962-3.254.434-2.223.398-5.424.398-5.424zm-3.353 5.59h-2.081V9.057c0-1.075-.452-1.62-1.357-1.62-1 0-1.501.647-1.501 1.927v2.791h-2.069V9.364c0-1.28-.501-1.927-1.502-1.927-.905 0-1.357.546-1.357 1.62v5.099H6.026V8.903c0-1.074.273-1.927.823-2.558.566-.631 1.307-.955 2.228-.955 1.065 0 1.872.409 2.405 1.228l.518.869.519-.869c.533-.819 1.34-1.228 2.405-1.228.92 0 1.662.324 2.228.955.55.631.822 1.484.822 2.558v5.253z"/></svg>
+          <span class="sr-only">Mastodon</span>
+        </a>
+        <a class="social-icon" href="https://x.com/oldfoolcoding" target="_blank" rel="noopener noreferrer" title="@oldfoolcoding on X" aria-label="X (@oldfoolcoding)">
+          <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        </a>
+        <a class="social-icon" href="https://bsky.app/profile/oldfoolcoding.bsky.social" target="_blank" rel="noopener noreferrer" title="Bluesky" aria-label="Bluesky">
+          <svg viewBox="0 0 24 24"><path d="M5.202 2.857C7.954 4.922 10.913 9.11 12 11.358c1.087-2.247 4.046-6.436 6.798-8.501C20.783 1.366 24 .213 24 3.883c0 .732-.42 6.156-.667 7.037-.856 3.061-3.978 3.842-6.755 3.37 4.854.826 6.089 3.562 3.422 6.299-5.065 5.196-7.28-1.304-7.847-2.97-.104-.305-.152-.448-.153-.327 0-.121-.05.022-.153.327-.568 1.666-2.782 8.166-7.847 2.97-2.667-2.737-1.432-5.473 3.422-6.3-2.777.473-5.899-.308-6.755-3.369C.42 10.04 0 4.615 0 3.883c0-3.67 3.217-2.517 5.202-1.026z"/></svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const copyPixBtn = document.getElementById("copyPixBtn");
+    const pixKeyText = document.getElementById("pixKeyText");
+    copyPixBtn.addEventListener("click", () => {
+      navigator.clipboard.writeText(pixKeyText.textContent.trim()).then(() => {
+        const prev = copyPixBtn.textContent;
+        copyPixBtn.textContent = "Copied!";
+        setTimeout(() => { copyPixBtn.textContent = prev; }, 1800);
+      });
+    });
+  </script>
+</body>
+</html>
