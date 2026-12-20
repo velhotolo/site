@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Catalogador SVT — Acervo &amp; Estante Virtual</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#1a1d21" />
+  <!-- defer garante que a página abra instantaneamente mesmo offline -->
+  <script defer src="https://cdn.jsdelivr.net/npm/@ericblade/quagga2@1.8.4/dist/quagga.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --bg: #111315;
+      --card: #1a1d21;
+      --card-sub: #14171b;
+      --border: #2c3138;
+      --gold: #e5b84b;
+      --cyan: #38bdf8;
+      --green: #2f9e66;
+      --teal: #0d9488;
+      --red: #dc3545;
+      --text: #f0f2f5;
+      --muted: #9aa4b2;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 12px; padding-bottom: 118px; max-width: 920px; margin-left: auto; margin-right: auto; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 10px; gap: 8px; }
+    h1 { font-size: 1.12rem; margin: 0; color: var(--gold); }
+    .badge { background: #262b33; padding: 4px 10px; border-radius: 12px; font-size: 0.8rem; color: var(--gold); font-weight: 600; white-space: nowrap; transition: transform 0.2s, background 0.2s; }
+    .badge.pulse { transform: scale(1.12); background: var(--green); color: #fff; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 12px; }
+    .sec-title { font-size: 0.78rem; font-weight: 700; color: var(--gold); text-transform: uppercase; letter-spacing: 0.6px; margin: 0 0 10px 0; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+    #scanner-wrap { position: relative; width: 100%; height: 215px; background: #000; border-radius: 8px; overflow: hidden; display: none; margin-bottom: 10px; }
+    #scanner-wrap video, #scanner-wrap canvas { width: 100%; height: 100%; object-fit: cover; }
+    .laser { position: absolute; top: 50%; left: 8%; right: 8%; height: 2px; background: #ff3b30; box-shadow: 0 0 8px #ff3b30; pointer-events: none; }
+    .row { display: flex; gap: 8px; margin-bottom: 9px; flex-wrap: wrap; }
+    .row > * { flex: 1; min-width: 120px; }
+    .row.nowrap { flex-wrap: nowrap; }
+    .row.nowrap > * { min-width: 0; }
+    label.field-lbl { display: block; font-size: 0.72rem; color: var(--muted); margin-bottom: 3px; text-transform: uppercase; letter-spacing: 0.4px; }
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%; background: #101214; border: 1px solid var(--border); color: var(--text);
+      padding: 9px 10px; border-radius: 6px; font-size: 0.92rem;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--gold); }
+    .field-error { border-color: var(--red) !important; box-shadow: 0 0 0 2px rgba(220, 53, 69, 0.35); }
+    button {
+      border: none; border-radius: 7px; padding: 10px 12px; font-weight: 600; font-size: 0.88rem;
+      cursor: pointer; color: #fff; background: #2b313a; transition: opacity 0.15s;
+    }
+    button:active { opacity: 0.8; }
+    .btn-sm { padding: 6px 10px; font-size: 0.76rem; border-radius: 6px; }
+    .btn-cam { background: #2563eb; width: 100%; }
+    .btn-search { background: #d97706; width: 100%; }
+    .btn-add { background: var(--green); width: 100%; font-size: 0.98rem; padding: 13px; margin-top: 4px; }
+    .btn-edit-save { background: #2563eb; width: 100%; font-size: 0.98rem; padding: 13px; margin-top: 4px; }
+    .btn-csv { background: var(--teal); }
+    .btn-xlsx { background: #334155; }
+    .btn-share { background: #4f46e5; }
+    .btn-danger { background: var(--red); }
+    .btn-ghost { background: #22272f; border: 1px solid var(--border); color: var(--text); }
+    .status { font-size: 0.82rem; color: #93c5fd; margin: 6px 0 0 0; min-height: 18px; }
+    .save-feedback { font-size: 0.82rem; margin-top: 8px; min-height: 18px; text-align: center; }
+    .check-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 7px; margin-bottom: 8px; }
+    .check-pill {
+      display: flex; align-items: center; gap: 8px; background: var(--card-sub);
+      border: 1px solid var(--border); border-radius: 7px; padding: 8px 10px;
+      cursor: pointer; user-select: none; font-size: 0.84rem; color: var(--text);
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .check-pill input[type="checkbox"] { width: 18px; height: 18px; margin: 0; accent-color: var(--gold); flex-shrink: 0; }
+    .check-pill.checked { border-color: var(--gold); background: rgba(229, 184, 75, 0.10); }
+    .check-pill.checked-good { border-color: var(--green); background: rgba(47, 158, 102, 0.14); }
+    .check-pill.checked-warn { border-color: #f59e0b; background: rgba(245, 158, 11, 0.12); }
+    .hint-box {
+      background: #13171d; border: 1px solid #26303d; border-radius: 7px;
+      padding: 8px 10px; font-size: 0.78rem; color: #b8c4d4; margin-top: 4px; margin-bottom: 8px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+    }
+    .hint-val { color: var(--gold); font-weight: 700; }
+    .edit-banner {
+      display: none; background: rgba(37, 99, 235, 0.16); border: 1px solid #3b82f6;
+      border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; font-size: 0.84rem;
+      justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .book-item { border-bottom: 1px solid var(--border); padding: 9px 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .book-item:last-child { border-bottom: none; }
+    .book-meta { font-size: 0.76rem; color: var(--muted); margin-top: 2px; line-height: 1.35; }
+    .book-actions { display: flex; gap: 5px; flex-shrink: 0; }
+    .export-opts { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; font-size: 0.78rem; color: var(--muted); }
+    .export-opts select { width: auto; padding: 5px 8px; font-size: 0.78rem; }
+    .footer-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #15181c;
+      border-top: 1px solid var(--border); padding: 8px 12px;
+      display: flex; flex-direction: column; gap: 6px; z-index: 20;
+    }
+    .footer-inner { max-width: 920px; width: 100%; margin: 0 auto; display: flex; gap: 6px; }
+    .footer-inner button { flex: 1; padding: 11px 8px; font-size: 0.84rem; }
+    /* Toast flutuante sempre visível acima da barra inferior */
+    #toast {
+      position: fixed; left: 50%; bottom: 72px; transform: translateX(-50%) translateY(16px);
+      background: #1e293b; color: #fff; border: 1px solid #38bdf8;
+      padding: 10px 16px; border-radius: 8px; font-size: 0.86rem; font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55); max-width: 92vw; text-align: center;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; z-index: 50;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    #toast.ok { background: #14532d; border-color: #22c55e; color: #dcfce7; }
+    #toast.err { background: #7f1d1d; border-color: #ef4444; color: #fee2e2; }
+    /* Modal de preview / cópia do CSV (garante exportação até em WebViews que bloqueiam download) */
+    #csv-modal {
+      display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78);
+      z-index: 60; padding: 16px; align-items: center; justify-content: center;
+    }
+    #csv-modal.open { display: flex; }
+    .modal-box {
+      background: var(--card); border: 1px solid var(--gold); border-radius: 10px;
+      width: 100%; max-width: 760px; max-height: 86vh; display: flex; flex-direction: column;
+      padding: 14px; gap: 10px;
+    }
+    .modal-box textarea { flex: 1; min-height: 220px; font-family: monospace; font-size: 0.78rem; white-space: pre; overflow: auto; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Catalogador SVT — Acervo &amp; CSV</h1>
+    <span class="badge" id="count-badge">0 itens</span>
+  </header>
+
+  <div class="edit-banner" id="edit-banner">
+    <span id="edit-banner-text">Editando item do lote</span>
+    <button type="button" class="btn-sm btn-ghost" onclick="cancelarEdicao()">Cancelar Edição</button>
+  </div>
+
+  <!-- 1. SCANNER & BUSCA BIBLIOGRÁFICA -->
+  <div class="card">
+    <div class="sec-title">
+      <span>1. Scanner &amp; Busca ISBN / ISSN</span>
+      <span style="color:var(--muted); font-weight:500; font-size:0.7rem;">CBL • Google • OpenLibrary</span>
+    </div>
+
+    <div id="scanner-wrap">
+      <div id="interactive" class="viewport"></div>
+      <div class="laser"></div>
+    </div>
+
+    <div class="row">
+      <button type="button" class="btn-cam" id="btn-toggle-cam" onclick="toggleCamera()">Ler Código de Barras (Câmera)</button>
+    </div>
+
+    <div class="row nowrap" style="align-items: flex-end;">
+      <div style="flex: 2;">
+        <label class="field-lbl">ISBN / ISSN</label>
+        <input type="text" id="isbn" inputmode="numeric" placeholder="Ex: 9788535914849" />
+      </div>
+      <div style="flex: 1;">
+        <button type="button" class="btn-search" onclick="buscarISBN()">Buscar Dados</button>
+      </div>
+    </div>
+    <div class="status" id="status">Aponte a câmera para o código de barras ou digite o ISBN/ISSN.</div>
+  </div>
+
+  <!-- 2. IDENTIFICAÇÃO, TIPO & LOJA -->
+  <div class="card">
+    <div class="sec-title"><span>2. Tipo, Identificação &amp; Canais de Venda</span></div>
+
+    <div class="row">
+      <div>
+        <label class="field-lbl">Tipo de publicação</label>
+        <select id="tipo_publicacao">
+          <option value="Livro" selected>Livro</option>
+          <option value="Revista">Revista</option>
+          <option value="HQ / Mangá">HQ / Mangá</option>
+          <option value="Box / Coleção">Box / Coleção</option>
+          <option value="RPG / Livro-Jogo">RPG / Livro-Jogo</option>
+          <option value="Fanzine / Folheto">Fanzine / Folheto</option>
+          <option value="Outro">Outro</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-lbl">Tipo de livro - Novo/Usado</label>
+        <select id="novo_usado" onchange="onChangeNovoUsado()">
+          <option value="Usado" selected>Usado</option>
+          <option value="Novo">Novo</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row">
+      <div style="flex: 2;">
+        <label class="field-lbl">Título *</label>
+        <input type="text" id="titulo" placeholder="Título completo da obra" oninput="limparErroCampo('titulo')" />
+      </div>
+      <div style="flex: 1;">
+        <label class="field-lbl">Volume e/ou Edição (número)</label>
+        <input type="text" id="vol_edicao" placeholder="Ex: 1ª ed. / Vol. 2" />
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label class="field-lbl">Autor</label>
+        <input type="text" id="autor" placeholder="Autor(es)" />
+      </div>
+      <div>
+        <label class="field-lbl">Editora</label>
+        <input type="text" id="editora" placeholder="Editora" />
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label class="field-lbl">Cod SVT (SKU)</label>
+        <div class="row nowrap" style="margin-bottom:0; gap:4px;">
+          <input type="text" id="sku" placeholder="SVT-0001" />
+          <button type="button" class="btn-sm btn-ghost" style="flex:0 0 auto;" title="Gerar próximo SKU" onclick="preencherProximoSKU()">Auto</button>
+        </div>
+      </div>
+      <div>
+        <label class="field-lbl">Cod Barras</label>
+        <input type="text" id="cod_barras" inputmode="numeric" placeholder="Mesmo do ISBN ou EAN" />
+      </div>
+    </div>
+
+    <div class="check-grid" style="margin-top:8px;">
+      <label class="check-pill" id="pill_loja_unidade">
+        <input type="checkbox" id="loja_unidade" checked onchange="syncPills()" />
+        <span>Loja unidade</span>
+      </label>
+      <label class="check-pill" id="pill_loja_combo">
+        <input type="checkbox" id="loja_combo" onchange="syncPills()" />
+        <span>Loja combo</span>
+      </label>
+      <label class="check-pill" id="pill_ev_venda">
+        <input type="checkbox" id="ev_venda" checked onchange="syncPills()" />
+        <span>À venda na Estante Virtual?</span>
+      </label>
+    </div>
+  </div>
+
+  <!-- 3. DADOS FÍSICOS, PREÇO, ESTOQUE & PESO -->
+  <div class="card">
+    <div class="sec-title"><span>3. Ficha Técnica, Preço, Estoque &amp; Peso</span></div>
+
+    <div class="row">
+      <div>
+        <label class="field-lbl">Acabamento</label>
+        <select id="acabamento">
+          <option value="Brochura" selected>Brochura</option>
+          <option value="Capa Dura">Capa Dura</option>
+          <option value="Capa Mole / Bolso">Capa Mole / Bolso</option>
+          <option value="Espiral">Espiral</option>
+          <option value="Grampeado">Grampeado</option>
+          <option value="Box / Luva">Box / Luva</option>
+          <option value="Outro">Outro</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-lbl">Idioma</label>
+        <select id="idioma">
+          <option value="Português" selected>Português</option>
+          <option value="Inglês">Inglês</option>
+          <option value="Espanhol">Espanhol</option>
+          <option value="Francês">Francês</option>
+          <option value="Italiano">Italiano</option>
+          <option value="Alemão">Alemão</option>
+          <option value="Japonês">Japonês</option>
+          <option value="Bilíngue">Bilíngue</option>
+          <option value="Outro">Outro</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label class="field-lbl">Páginas</label>
+        <input type="number" id="paginas" inputmode="numeric" placeholder="240" oninput="onPaginasChange()" />
+      </div>
+      <div>
+        <label class="field-lbl">Ano</label>
+        <input type="number" id="ano" inputmode="numeric" placeholder="2020" />
+      </div>
+      <div>
+        <label class="field-lbl">Preço (R$)</label>
+        <input type="text" id="preco" inputmode="decimal" placeholder="29,90" />
+      </div>
+      <div>
+        <label class="field-lbl">Estoque</label>
+        <input type="number" id="estoque" inputmode="numeric" value="1" min="0" />
+      </div>
+    </div>
+
+    <div class="row" style="align-items: flex-end;">
+      <div>
+        <label class="field-lbl">Peso do Livro (gramas)</label>
+        <input type="number" id="peso_base" inputmode="numeric" value="300" min="1" oninput="onPesoBaseInput()" />
+      </div>
+      <div style="flex: 1.4;">
+        <label class="check-pill" id="pill_peso_emb" style="margin:0; height:40px;">
+          <input type="checkbox" id="peso_somar_emb" checked onchange="atualizarPreviewPeso(); syncPills();" />
+          <span>Somar embalagem (+50g ≤300g / +100g ≤500g)</span>
+        </label>
+      </div>
+    </div>
+    <div class="hint-box" id="peso-hint">
+      <span>Peso exportado no CSV: <span class="hint-val" id="peso-final-lbl">350g</span></span>
+      <span id="peso-regra-lbl" style="color:var(--muted);">300g + 50g embalagem (até 300g)</span>
+    </div>
+
+    <div class="row">
+      <div>
+        <label class="field-lbl">Estante (combobox ou livre)</label>
+        <input type="text" id="estante" list="estantes-list" placeholder="Escolha ou digite a estante..." />
+        <datalist id="estantes-list">
+          <option value="Administração"></option>
+          <option value="Antropologia"></option>
+          <option value="Artes"></option>
+          <option value="Autoajuda"></option>
+          <option value="Biografias"></option>
+          <option value="Ciências Biológicas"></option>
+          <option value="Ciências Exatas"></option>
+          <option value="Cinema"></option>
+          <option value="Comunicação"></option>
+          <option value="Culinária"></option>
+          <option value="Didáticos"></option>
+          <option value="Direito"></option>
+          <option value="Dicionários"></option>
+          <option value="Economia"></option>
+          <option value="Educação"></option>
+          <option value="Esoterismo"></option>
+          <option value="Esportes"></option>
+          <option value="Fantasia"></option>
+          <option value="Ficção Científica"></option>
+          <option value="Filosofia"></option>
+          <option value="Geografia"></option>
+          <option value="Gibis / HQs"></option>
+          <option value="História do Brasil"></option>
+          <option value="História Geral"></option>
+          <option value="Infanto Juvenis"></option>
+          <option value="Informática"></option>
+          <option value="Linguística"></option>
+          <option value="Literatura Brasileira"></option>
+          <option value="Literatura Estrangeira"></option>
+          <option value="Livros Raros"></option>
+          <option value="Medicina / Saúde"></option>
+          <option value="Música"></option>
+          <option value="Poesia"></option>
+          <option value="Política"></option>
+          <option value="Psicologia"></option>
+          <option value="Religião"></option>
+          <option value="RPG / Jogos"></option>
+          <option value="Sociologia"></option>
+          <option value="Teatro"></option>
+          <option value="Turismo"></option>
+          <option value="Outros"></option>
+        </datalist>
+      </div>
+      <div>
+        <label class="field-lbl">Assunto</label>
+        <input type="text" id="assunto" list="assuntos-list" placeholder="Assunto / tema principal" />
+        <datalist id="assuntos-list">
+          <option value="Romance"></option>
+          <option value="Contos"></option>
+          <option value="Crônicas"></option>
+          <option value="Ensaio"></option>
+          <option value="Filosofia"></option>
+          <option value="História"></option>
+          <option value="Ficção Científica"></option>
+          <option value="Fantasia"></option>
+          <option value="Terror / Suspense"></option>
+          <option value="RPG de Mesa"></option>
+          <option value="História em Quadrinhos"></option>
+          <option value="Biografia"></option>
+          <option value="Poesia"></option>
+          <option value="Sociologia / Política"></option>
+          <option value="Arte / Design / 3D"></option>
+          <option value="Tecnologia / Programação"></option>
+        </datalist>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. CONSERVAÇÃO & DIFERENCIAIS -->
+  <div class="card">
+    <div class="sec-title">
+      <span>4. Conservação &amp; Diferenciais</span>
+      <button type="button" class="btn-sm btn-ghost" onclick="gerarDescricaoAutomatica()">Gerar Descrição</button>
+    </div>
+
+    <label class="check-pill" id="pill_cons_novo" style="margin-bottom:8px;">
+      <input type="checkbox" id="cons_sem_marcas" onchange="onToggleSemMarcas()" />
+      <span>Conservação — Sem marcas de uso / aparência de novo</span>
+    </label>
+
+    <label class="field-lbl" style="margin-top:6px;">Conservação de usados (marque o que houver)</label>
+    <div class="check-grid">
+      <label class="check-pill" id="pill_amarelo">
+        <input type="checkbox" id="cons_amarelo" onchange="onToggleDefeito()" />
+        <span>Amarelo</span>
+      </label>
+      <label class="check-pill" id="pill_manchas">
+        <input type="checkbox" id="cons_manchas" onchange="onToggleDefeito()" />
+        <span>Manchas / bolor</span>
+      </label>
+      <label class="check-pill" id="pill_grifos">
+        <input type="checkbox" id="cons_grifos" onchange="onToggleDefeito()" />
+        <span>Grifos / Anotações</span>
+      </label>
+      <label class="check-pill" id="pill_amassados">
+        <input type="checkbox" id="cons_amassados" onchange="onToggleDefeito()" />
+        <span>Amassados / Orelha</span>
+      </label>
+      <label class="check-pill" id="pill_rasgos">
+        <input type="checkbox" id="cons_rasgos" onchange="onToggleDefeito()" />
+        <span>Rasgos</span>
+      </label>
+    </div>
+
+    <label class="field-lbl" style="margin-top:8px;">Outros diferenciais</label>
+    <div class="check-grid">
+      <label class="check-pill" id="pill_dedicatoria">
+        <input type="checkbox" id="dif_dedicatoria" onchange="syncPills()" />
+        <span>Dedicatória</span>
+      </label>
+      <label class="check-pill" id="pill_autografo">
+        <input type="checkbox" id="dif_autografo" onchange="syncPills()" />
+        <span>Autógrafo</span>
+      </label>
+      <label class="check-pill" id="pill_outros">
+        <input type="checkbox" id="dif_outros_chk" onchange="toggleOutrosTexto(); syncPills();" />
+        <span>Outros</span>
+      </label>
+    </div>
+
+    <div class="row" id="row_dif_outros_txt" style="display:none;">
+      <div>
+        <label class="field-lbl">Detalhe de "Outros diferenciais" (opcional — se vazio exporta "Sim")</label>
+        <input type="text" id="dif_outros_txt" placeholder="Ex: 1ª edição, marcador original, sobrecapa, ilustrado..." />
+      </div>
+    </div>
+
+    <div class="row" style="margin-top:6px;">
+      <div>
+        <label class="field-lbl">Conservação e Descrição</label>
+        <textarea id="descricao" rows="3" placeholder="Descreva o estado do exemplar ou clique em 'Gerar Descrição'">Exemplar usado em bom estado de conservação, miolo firme, leves sinais de manuseio nas bordas.</textarea>
+      </div>
+    </div>
+
+    <button type="button" class="btn-add" id="btn-submit" onclick="salvarLivro()">+ Salvar Livro no Lote</button>
+    <div class="save-feedback" id="save-feedback"></div>
+  </div>
+
+  <!-- 5. CONFIGURAÇÕES DE CSV & LOTE SALVO -->
+  <div class="card">
+    <div class="sec-title">
+      <span>5. Lote Atual (Salvo no Navegador)</span>
+      <div style="display:flex; gap:6px;">
+        <button type="button" class="btn-sm btn-ghost" onclick="document.getElementById('csv-import-input').click()">Importar CSV</button>
+        <button type="button" class="btn-sm btn-danger" onclick="limparLote()">Limpar Tudo</button>
+      </div>
+    </div>
+    <input type="file" id="csv-import-input" accept=".csv,text/csv" style="display:none;" onchange="importarCSVArquivo(event)" />
+
+    <div class="export-opts">
+      <span>Separador CSV:</span>
+      <select id="csv_sep" onchange="salvarPrefs()">
+        <option value="," selected>, (Vírgula — Padrão / Sheets)</option>
+        <option value=";">; (Ponto e vírgula — Excel BR)</option>
+      </select>
+      <span>Checkboxes no CSV:</span>
+      <select id="csv_bool_fmt" onchange="salvarPrefs()">
+        <option value="sim_nao" selected>Sim / Não</option>
+        <option value="sim_vazio">Sim / (vazio)</option>
+        <option value="true_false">TRUE / FALSE</option>
+      </select>
+    </div>
+
+    <div id="lista-livros"></div>
+  </div>
+
+  <div id="toast"></div>
+
+  <!-- Modal de backup/cópia do CSV (útil em navegadores mobile/WebView restritos) -->
+  <div id="csv-modal">
+    <div class="modal-box">
+      <div class="sec-title" style="margin-bottom:0;">
+        <span id="csv-modal-title">CSV Pronto (31 Colunas)</span>
+        <button type="button" class="btn-sm btn-danger" onclick="fecharModalCSV()">Fechar</button>
+      </div>
+      <textarea id="csv-modal-text" readonly></textarea>
+      <div class="row" style="margin-bottom:0;">
+        <button type="button" class="btn-csv" onclick="baixarCSVDoModal()">Baixar Arquivo .CSV</button>
+        <button type="button" class="btn-share" onclick="copiarCSVTexto()">Copiar CSV</button>
+        <button type="button" class="btn-ghost" id="btn-share-native" onclick="compartilharCSVNativo()" style="display:none;">Compartilhar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-bar">
+    <div class="footer-inner">
+      <button type="button" class="btn-csv" onclick="exportarCSVImpecavel()">Exportar CSV</button>
+      <button type="button" class="btn-share" onclick="abrirModalCSV()">Ver / Copiar CSV</button>
+      <button type="button" class="btn-xlsx" onclick="exportarXLSX()">Excel (.XLSX)</button>
+    </div>
+  </div>
+
+<script>
+  var STORAGE_KEY = "svt_catalogador_lote_v2";
+  var PREFS_KEY   = "svt_catalogador_prefs_v2";
+
+  // Ordem EXATA das 31 colunas solicitadas
+  var CSV_HEADERS = [
+    "Tipo de publicação",
+    "Tipo de livro - Novo/Usado",
+    "ISBN/ISSN",
+    "Título",
+    "Loja unidade",
+    "Loja combo",
+    "Cod SVT (SKU)",
+    "Cod Barras",
+    "Autor",
+    "Editora",
+    "Acabamento",
+    "Páginas",
+    "Ano",
+    "Idioma",
+    "Preço",
+    "Estoque",
+    "Peso (acrescentar +50g para envios até 300g; +100g para envios até 500g. Consultar para outros envios)",
+    "Volume e/ou Edição (número)",
+    "Conservação e Descrição",
+    "Conservação - Sem marcas de uso / aparência de novo",
+    "Conservação de usados: Amarelo",
+    "Conservação de usados: Manchas/bolor",
+    "Conservação de usados: Grifos/Anotações",
+    "Conservação de usados: Amassados/Orelha",
+    "Conservação de usados: Rasgos",
+    "Outros diferenciais: Dedicatória",
+    "Outros diferenciais: Autógrafo",
+    "Outros diferenciais: Outros",
+    "À venda na Estante Virtual?",
+    "Estante",
+    "Assunto"
+  ];
+
+  // Storage seguro (não quebra em file://, modo anônimo ou WebView restrito)
+  function lerStorage(chave, padrao) {
+    try {
+      var raw = window.localStorage.getItem(chave);
+      if (!raw) return padrao;
+      var parsed = JSON.parse(raw);
+      return (parsed !== null && parsed !== undefined) ? parsed : padrao;
+    } catch (e) {
+      return padrao;
+    }
+  }
+
+  function gravarStorage(chave, valor) {
+    try {
+      window.localStorage.setItem(chave, JSON.stringify(valor));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  var lote = lerStorage(STORAGE_KEY, []);
+  if (!Array.isArray(lote)) lote = [];
+  var prefs = lerStorage(PREFS_KEY, { sep: ",", boolFmt: "sim_nao", skuSeq: 1 });
+  if (typeof prefs !== "object" || !prefs) prefs = { sep: ",", boolFmt: "sim_nao", skuSeq: 1 };
+
+  var editandoIdx = -1;
+  var cameraAtiva = false;
+  var ultimoCodigoLido = "";
+  var ultimoTempoLido = 0;
+  var pesoEditadoManual = false;
+  var toastTimer = null;
+
+  // Mostra qualquer erro inesperado de JS no toast em vez de falhar em silêncio
+  window.onerror = function(msg) {
+    mostrarToast("Erro interno: " + msg, "err");
+  };
+
+  function mostrarToast(msg, tipo) {
+    var el = document.getElementById("toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.className = "show" + (tipo === "ok" ? " ok" : (tipo === "err" ? " err" : ""));
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function() {
+      el.className = "";
+    }, 3600);
+  }
+
+  function setStatus(msg, isErr, isOk) {
+    var el = document.getElementById("status");
+    if (el) {
+      el.textContent = msg;
+      el.style.color = isErr ? "#fca5a5" : (isOk ? "#86efac" : "#93c5fd");
+    }
+    var fb = document.getElementById("save-feedback");
+    if (fb) {
+      fb.textContent = msg;
+      fb.style.color = isErr ? "#fca5a5" : (isOk ? "#86efac" : "#93c5fd");
+    }
+    mostrarToast(msg, isErr ? "err" : (isOk ? "ok" : ""));
+  }
+
+  function limparErroCampo(id) {
+    var el = document.getElementById(id);
+    if (el) el.classList.remove("field-error");
+  }
+
+  // Inicializa preferências salvas
+  document.getElementById("csv_sep").value = prefs.sep || ",";
+  document.getElementById("csv_bool_fmt").value = prefs.boolFmt || "sim_nao";
+
+  function salvarPrefs() {
+    prefs.sep = document.getElementById("csv_sep").value;
+    prefs.boolFmt = document.getElementById("csv_bool_fmt").value;
+    gravarStorage(PREFS_KEY, prefs);
+  }
+
+  function pad4(n) {
+    var s = String(n);
+    while (s.length < 4) s = "0" + s;
+    return s;
+  }
+
+  function limparCodigo(raw) {
+    return String(raw || "").replace(/[^0-9Xx]/g, "").toUpperCase();
+  }
+
+  // Corrige tanto "29,90" quanto "29.90" ou "1.250,50" sem multiplicar por 100
+  function formatarPreco(raw) {
+    var s = String(raw || "").trim().replace(/^R\$\s*/i, "").replace(/\s+/g, "");
+    if (!s) return "";
+    if (!/^[0-9.,]+$/.test(s)) return s.replace(".", ",");
+
+    var norm = s;
+    var temPonto = s.indexOf(".") !== -1;
+    var temVirgula = s.indexOf(",") !== -1;
+    if (temPonto && temVirgula) {
+      if (s.lastIndexOf(",") > s.lastIndexOf(".")) {
+        norm = s.replace(/\./g, "").replace(",", ".");
+      } else {
+        norm = s.replace(/,/g, "");
+      }
+    } else if (temVirgula) {
+      norm = s.replace(",", ".");
+    } else if (temPonto) {
+      // Se for formato milhar brasileiro tipo "1.200", remove ponto; se "29.90", mantém decimal
+      if (/^\d{1,3}(\.\d{3})+$/.test(s)) {
+        norm = s.replace(/\./g, "");
+      }
+    }
+    var num = parseFloat(norm);
+    if (!isNaN(num)) {
+      return num.toFixed(2).replace(".", ",");
+    }
+    return s.replace(".", ",");
+  }
+
+  function mapIdioma(code) {
+    if (!code) return "Português";
+    var c = String(code).toLowerCase();
+    if (c.indexOf("pt") === 0 || c.indexOf("por") !== -1) return "Português";
+    if (c.indexOf("en") === 0 || c.indexOf("eng") !== -1) return "Inglês";
+    if (c.indexOf("es") === 0 || c.indexOf("spa") !== -1) return "Espanhol";
+    if (c.indexOf("fr") === 0 || c.indexOf("fre") !== -1) return "Francês";
+    if (c.indexOf("it") === 0 || c.indexOf("ita") !== -1) return "Italiano";
+    if (c.indexOf("de") === 0 || c.indexOf("ger") !== -1) return "Alemão";
+    if (c.indexOf("ja") === 0 || c.indexOf("jpn") !== -1) return "Japonês";
+    return "Português";
+  }
+
+  function estimarPesoPorPaginas(paginas) {
+    var p = parseInt(paginas, 10);
+    if (!p || p <= 0) return 300;
+    return Math.max(80, Math.round(p * 1.45 + 60));
+  }
+
+  function calcularPesoFinal(baseG, somarEmb) {
+    var b = parseInt(baseG, 10) || 0;
+    if (b <= 0) return { finalG: "", nota: "Informe o peso em gramas" };
+    if (!somarEmb) return { finalG: String(b), nota: "Peso exato (sem acréscimo automático)" };
+    if (b <= 300) {
+      return { finalG: String(b + 50), nota: b + "g + 50g embalagem (até 300g)" };
+    } else if (b <= 500) {
+      return { finalG: String(b + 100), nota: b + "g + 100g embalagem (301g a 500g)" };
+    } else {
+      return { finalG: String(b + 100), nota: b + "g + 100g padrão (acima de 500g: confira se precisa ajustar)" };
+    }
+  }
+
+  function atualizarPreviewPeso() {
+    var base = document.getElementById("peso_base").value;
+    var somar = document.getElementById("peso_somar_emb").checked;
+    var res = calcularPesoFinal(base, somar);
+    document.getElementById("peso-final-lbl").textContent = res.finalG ? (res.finalG + "g") : "—";
+    document.getElementById("peso-regra-lbl").textContent = res.nota;
+  }
+
+  function onPesoBaseInput() {
+    pesoEditadoManual = true;
+    atualizarPreviewPeso();
+  }
+
+  function onPaginasChange() {
+    if (!pesoEditadoManual) {
+      var p = document.getElementById("paginas").value;
+      if (p) {
+        document.getElementById("peso_base").value = estimarPesoPorPaginas(p);
+        atualizarPreviewPeso();
+      }
+    }
+  }
+
+  function preencherProximoSKU() {
+    var seq = Math.max(1, parseInt(prefs.skuSeq, 10) || 1);
+    document.getElementById("sku").value = "SVT-" + pad4(seq);
+  }
+
+  function onChangeNovoUsado() {
+    var v = document.getElementById("novo_usado").value;
+    if (v === "Novo") {
+      document.getElementById("cons_sem_marcas").checked = true;
+      var ids = ["cons_amarelo", "cons_manchas", "cons_grifos", "cons_amassados", "cons_rasgos"];
+      for (var i = 0; i < ids.length; i++) {
+        document.getElementById(ids[i]).checked = false;
+      }
+    }
+    syncPills();
+  }
+
+  function onToggleSemMarcas() {
+    if (document.getElementById("cons_sem_marcas").checked) {
+      var ids = ["cons_amarelo", "cons_manchas", "cons_grifos", "cons_amassados", "cons_rasgos"];
+      for (var i = 0; i < ids.length; i++) {
+        document.getElementById(ids[i]).checked = false;
+      }
+    }
+    syncPills();
+  }
+
+  function onToggleDefeito() {
+    var ids = ["cons_amarelo", "cons_manchas", "cons_grifos", "cons_amassados", "cons_rasgos"];
+    var temDefeito = false;
+    for (var i = 0; i < ids.length; i++) {
+      if (document.getElementById(ids[i]).checked) { temDefeito = true; break; }
+    }
+    if (temDefeito) {
+      document.getElementById("cons_sem_marcas").checked = false;
+      document.getElementById("novo_usado").value = "Usado";
+    }
+    syncPills();
+  }
+
+  function toggleOutrosTexto() {
+    var on = document.getElementById("dif_outros_chk").checked;
+    document.getElementById("row_dif_outros_txt").style.display = on ? "flex" : "none";
+  }
+
+  function syncPills() {
+    var map = [
+      ["loja_unidade", "pill_loja_unidade", "checked"],
+      ["loja_combo", "pill_loja_combo", "checked"],
+      ["ev_venda", "pill_ev_venda", "checked-good"],
+      ["peso_somar_emb", "pill_peso_emb", "checked"],
+      ["cons_sem_marcas", "pill_cons_novo", "checked-good"],
+      ["cons_amarelo", "pill_amarelo", "checked-warn"],
+      ["cons_manchas", "pill_manchas", "checked-warn"],
+      ["cons_grifos", "pill_grifos", "checked-warn"],
+      ["cons_amassados", "pill_amassados", "checked-warn"],
+      ["cons_rasgos", "pill_rasgos", "checked-warn"],
+      ["dif_dedicatoria", "pill_dedicatoria", "checked"],
+      ["dif_autografo", "pill_autografo", "checked"],
+      ["dif_outros_chk", "pill_outros", "checked"]
+    ];
+    for (var i = 0; i < map.length; i++) {
+      var chk = document.getElementById(map[i][0]);
+      var pill = document.getElementById(map[i][1]);
+      if (!chk || !pill) continue;
+      pill.classList.remove("checked", "checked-good", "checked-warn");
+      if (chk.checked) pill.classList.add(map[i][2]);
+    }
+  }
+
+  function gerarDescricaoAutomatica() {
+    var tipo = document.getElementById("novo_usado").value;
+    var semMarcas = document.getElementById("cons_sem_marcas").checked;
+    var defeitos = [];
+    if (document.getElementById("cons_amarelo").checked) defeitos.push("amarelamento natural nas páginas/bordas");
+    if (document.getElementById("cons_manchas").checked) defeitos.push("manchas/sinais de oxidação");
+    if (document.getElementById("cons_grifos").checked) defeitos.push("grifos/anotações");
+    if (document.getElementById("cons_amassados").checked) defeitos.push("leves amassados/orelhas");
+    if (document.getElementById("cons_rasgos").checked) defeitos.push("pequenos rasgos");
+
+    var difs = [];
+    if (document.getElementById("dif_dedicatoria").checked) difs.push("dedicatória");
+    if (document.getElementById("dif_autografo").checked) difs.push("autógrafo");
+    if (document.getElementById("dif_outros_chk").checked) {
+      var det = document.getElementById("dif_outros_txt").value.trim();
+      if (det) difs.push(det);
+    }
+
+    var texto = "";
+    if (tipo === "Novo") {
+      texto = "Exemplar novo, sem marcas de uso, miolo intacto.";
+    } else if (semMarcas) {
+      texto = "Exemplar usado em excelente estado de conservação, sem marcas de uso, com aparência de novo e miolo firme.";
+    } else if (defeitos.length === 0) {
+      texto = "Exemplar usado em bom estado de conservação, miolo firme, sem grifos ou rasuras, leves sinais de manuseio.";
+    } else {
+      texto = "Exemplar usado, miolo firme. Apresenta " + defeitos.join(", ") + ".";
+    }
+
+    if (difs.length > 0) {
+      texto += " Diferenciais: " + difs.join("; ") + ".";
+    }
+
+    document.getElementById("descricao").value = texto;
+    setStatus("Descrição gerada a partir das marcações de conservação!", false, true);
+  }
+
+  // Consulta cascata: BrasilAPI -> Google Books -> OpenLibrary (sem optional chaining para rodar em qualquer navegador!)
+  async function buscarISBN() {
+    var isbn = limparCodigo(document.getElementById("isbn").value);
+    document.getElementById("isbn").value = isbn;
+    if (isbn.length !== 8 && isbn.length !== 10 && isbn.length !== 13) {
+      setStatus("ISBN/ISSN inválido: informe 8 (ISSN), 10 ou 13 dígitos.", true);
+      return;
+    }
+
+    if (!document.getElementById("cod_barras").value.trim()) {
+      document.getElementById("cod_barras").value = isbn;
+    }
+
+    setStatus("Consultando bases bibliográficas para " + isbn + "...");
+    var dados = null;
+
+    // 1. BrasilAPI (CBL / livros nacionais)
+    try {
+      var r1 = await fetch("https://brasilapi.com.br/api/isbn/v1/" + isbn);
+      if (r1.ok) {
+        var j1 = await r1.json();
+        dados = {
+          titulo: j1.title || "",
+          subtitulo: j1.subtitle || "",
+          autor: Array.isArray(j1.authors) ? j1.authors.join(", ") : (j1.authors || ""),
+          editora: j1.publisher || "",
+          ano: j1.year || "",
+          paginas: j1.page_count || "",
+          idioma: "Português",
+          assunto: (Array.isArray(j1.subjects) && j1.subjects[0]) ? j1.subjects[0] : "",
+          fonte: "BrasilAPI / CBL"
+        };
+      }
+    } catch (e) {}
+
+    // 2. Google Books API
+    if (!dados || !dados.titulo) {
+      try {
+        var r2 = await fetch("https://www.googleapis.com/books/v1/volumes?q=isbn:" + isbn);
+        if (r2.ok) {
+          var j2 = await r2.json();
+          if (j2.items && j2.items.length > 0) {
+            var v = j2.items[0].volumeInfo || {};
+            dados = {
+              titulo: v.title || "",
+              subtitulo: v.subtitle || "",
+              autor: Array.isArray(v.authors) ? v.authors.join(", ") : "",
+              editora: v.publisher || "",
+              ano: String(v.publishedDate || "").slice(0, 4),
+              paginas: v.pageCount || "",
+              idioma: mapIdioma(v.language),
+              assunto: (Array.isArray(v.categories) && v.categories[0]) ? v.categories[0] : "",
+              fonte: "Google Books"
+            };
+          }
+        }
+      } catch (e) {}
+    }
+
+    // 3. OpenLibrary API
+    if (!dados || !dados.titulo) {
+      try {
+        var r3 = await fetch("https://openlibrary.org/api/books?bibkeys=ISBN:" + isbn + "&format=json&jscmd=data");
+        if (r3.ok) {
+          var j3 = await r3.json();
+          var entry = j3["ISBN:" + isbn];
+          if (entry) {
+            var mAno = String(entry.publish_date || "").match(/\d{4}/);
+            dados = {
+              titulo: entry.title || "",
+              subtitulo: entry.subtitle || "",
+              autor: Array.isArray(entry.authors) ? entry.authors.map(function(a) { return a.name; }).join(", ") : "",
+              editora: (Array.isArray(entry.publishers) && entry.publishers[0]) ? entry.publishers[0].name : "",
+              ano: mAno ? mAno[0] : "",
+              paginas: entry.number_of_pages || "",
+              idioma: "Português",
+              assunto: (Array.isArray(entry.subjects) && entry.subjects[0]) ? entry.subjects[0].name : "",
+              fonte: "OpenLibrary"
+            };
+          }
+        }
+      } catch (e) {}
+    }
+
+    if (dados && dados.titulo) {
+      var tituloFinal = dados.subtitulo ? (dados.titulo + ": " + dados.subtitulo) : dados.titulo;
+      document.getElementById("titulo").value = tituloFinal;
+      limparErroCampo("titulo");
+      document.getElementById("autor").value = dados.autor || "";
+      document.getElementById("editora").value = dados.editora || "";
+      document.getElementById("ano").value = dados.ano || "";
+      document.getElementById("paginas").value = dados.paginas || "";
+      document.getElementById("idioma").value = dados.idioma || "Português";
+      if (dados.assunto && !document.getElementById("assunto").value) {
+        document.getElementById("assunto").value = dados.assunto;
+      }
+      pesoEditadoManual = false;
+      document.getElementById("peso_base").value = estimarPesoPorPaginas(dados.paginas);
+      atualizarPreviewPeso();
+      setStatus("Preenchido via " + dados.fonte + "! Confira os dados e salve no lote.", false, true);
+      if (navigator.vibrate) navigator.vibrate(120);
+    } else {
+      setStatus("ISBN/ISSN não encontrado nas bases online. Preencha manualmente.", true);
+    }
+  }
+
+  function toggleCamera() {
+    if (cameraAtiva) pararCamera();
+    else iniciarCamera();
+  }
+
+  function onQuaggaDetected(result) {
+    var code = result && result.codeResult && result.codeResult.code;
+    if (!code) return;
+    var clean = limparCodigo(code);
+    if (clean.length === 13) {
+      var agora = Date.now();
+      if (clean === ultimoCodigoLido && (agora - ultimoTempoLido) < 3000) return;
+      ultimoCodigoLido = clean;
+      ultimoTempoLido = agora;
+      document.getElementById("cod_barras").value = clean;
+      if (clean.indexOf("978") === 0 || clean.indexOf("979") === 0 || clean.indexOf("977") === 0) {
+        document.getElementById("isbn").value = clean;
+        if (clean.indexOf("977") === 0) {
+          document.getElementById("tipo_publicacao").value = "Revista";
+        }
+        pararCamera();
+        buscarISBN();
+      } else {
+        pararCamera();
+        setStatus("Código de barras lido: " + clean + " (preenchido em Cod Barras).", false, true);
+      }
+    }
+  }
+
+  function iniciarCamera() {
+    if (typeof Quagga === "undefined") {
+      setStatus("Scanner indisponível offline (Quagga2 não carregou). Digite o ISBN manualmente.", true);
+      return;
+    }
+    var wrap = document.getElementById("scanner-wrap");
+    var btn = document.getElementById("btn-toggle-cam");
+    wrap.style.display = "block";
+    btn.textContent = "Fechar Câmera";
+    btn.style.background = "#dc2626";
+    setStatus("Iniciando câmera traseira...");
+
+    Quagga.init({
+      inputStream: {
+        name: "Live",
+        type: "LiveStream",
+        target: document.querySelector("#interactive"),
+        constraints: {
+          facingMode: "environment",
+          width: { ideal: 1280 },
+          height: { ideal: 720 }
+        }
+      },
+      locator: { patchSize: "medium", halfSample: true },
+      decoder: { readers: ["ean_reader"] },
+      locate: true
+    }, function(err) {
+      if (err) {
+        setStatus("Erro ao acessar câmera (use HTTPS ou localhost): " + err.message, true);
+        pararCamera();
+        return;
+      }
+      try { Quagga.offDetected(onQuaggaDetected); } catch (e) {}
+      Quagga.onDetected(onQuaggaDetected);
+      Quagga.start();
+      cameraAtiva = true;
+      setStatus("Aponte para o código de barras EAN-13 (ISBN 978/979 ou ISSN 977).");
+    });
+  }
+
+  function pararCamera() {
+    if (typeof Quagga !== "undefined") {
+      try { Quagga.offDetected(onQuaggaDetected); } catch (e) {}
+      try { Quagga.stop(); } catch (e) {}
+    }
+    cameraAtiva = false;
+    document.getElementById("scanner-wrap").style.display = "none";
+    var btn = document.getElementById("btn-toggle-cam");
+    btn.textContent = "Ler Código de Barras (Câmera)";
+    btn.style.background = "#2563eb";
+  }
+
+  function coletarItemDoFormulario() {
+    var pesoBase = document.getElementById("peso_base").value.trim();
+    var somarEmb = document.getElementById("peso_somar_emb").checked;
+    var pesoFinal = calcularPesoFinal(pesoBase, somarEmb).finalG;
+    var isbnClean = limparCodigo(document.getElementById("isbn").value);
+    var barrasClean = limparCodigo(document.getElementById("cod_barras").value) || isbnClean;
+    var outrosChk = document.getElementById("dif_outros_chk").checked;
+    var outrosTxt = document.getElementById("dif_outros_txt").value.trim();
+
+    return {
+      tipo_publicacao: document.getElementById("tipo_publicacao").value,
+      novo_usado: document.getElementById("novo_usado").value,
+      isbn: isbnClean,
+      titulo: document.getElementById("titulo").value.trim(),
+      loja_unidade: document.getElementById("loja_unidade").checked,
+      loja_combo: document.getElementById("loja_combo").checked,
+      sku: document.getElementById("sku").value.trim(),
+      cod_barras: barrasClean,
+      autor: document.getElementById("autor").value.trim(),
+      editora: document.getElementById("editora").value.trim(),
+      acabamento: document.getElementById("acabamento").value,
+      paginas: document.getElementById("paginas").value.trim(),
+      ano: document.getElementById("ano").value.trim(),
+      idioma: document.getElementById("idioma").value,
+      preco: formatarPreco(document.getElementById("preco").value),
+      estoque: document.getElementById("estoque").value.trim() || "1",
+      peso_base: pesoBase,
+      peso_somar_emb: somarEmb,
+      peso_final: pesoFinal,
+      vol_edicao: document.getElementById("vol_edicao").value.trim(),
+      descricao: document.getElementById("descricao").value.trim(),
+      cons_sem_marcas: document.getElementById("cons_sem_marcas").checked,
+      cons_amarelo: document.getElementById("cons_amarelo").checked,
+      cons_manchas: document.getElementById("cons_manchas").checked,
+      cons_grifos: document.getElementById("cons_grifos").checked,
+      cons_amassados: document.getElementById("cons_amassados").checked,
+      cons_rasgos: document.getElementById("cons_rasgos").checked,
+      dif_dedicatoria: document.getElementById("dif_dedicatoria").checked,
+      dif_autografo: document.getElementById("dif_autografo").checked,
+      dif_outros_chk: outrosChk,
+      dif_outros_txt: outrosChk ? outrosTxt : "",
+      ev_venda: document.getElementById("ev_venda").checked,
+      estante: document.getElementById("estante").value.trim(),
+      assunto: document.getElementById("assunto").value.trim()
+    };
+  }
+
+  function pulsarBadge() {
+    var b = document.getElementById("count-badge");
+    if (!b) return;
+    b.classList.add("pulse");
+    setTimeout(function() { b.classList.remove("pulse"); }, 450);
+  }
+
+  function salvarLivro() {
+    var item = coletarItemDoFormulario();
+    if (!item.titulo) {
+      var tEl = document.getElementById("titulo");
+      if (tEl) {
+        tEl.classList.add("field-error");
+        tEl.focus();
+        try { tEl.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
+      }
+      setStatus("Preencha pelo menos o Título antes de salvar no lote!", true);
+      return;
+    }
+
+    // Se SKU estava no padrão SVT-XXXX, avança o contador automático
+    var mSku = item.sku.match(/^SVT-(\d+)$/i);
+    if (mSku) {
+      var n = parseInt(mSku[1], 10);
+      if (n >= (prefs.skuSeq || 1)) {
+        prefs.skuSeq = n + 1;
+        gravarStorage(PREFS_KEY, prefs);
+      }
+    }
+
+    if (editandoIdx >= 0 && editandoIdx < lote.length) {
+      lote[editandoIdx] = item;
+      gravarStorage(STORAGE_KEY, lote);
+      cancelarEdicao();
+      renderizarLista();
+      pulsarBadge();
+      setStatus("Alterações salvas no item! (Lote: " + lote.length + ")", false, true);
+      return;
+    }
+
+    lote.unshift(item);
+    var salvouLS = gravarStorage(STORAGE_KEY, lote);
+    renderizarLista();
+    pulsarBadge();
+    limparCamposParaProximo();
+    var avisoLS = salvouLS ? "" : " (aviso: navegador bloqueou localStorage; exporte o CSV antes de fechar)";
+    setStatus("Livro salvo no lote! Total: " + lote.length + avisoLS, false, true);
+  }
+
+  function limparCamposParaProximo() {
+    var ids = ["isbn", "titulo", "sku", "cod_barras", "autor", "editora", "paginas", "ano", "preco", "vol_edicao", "dif_outros_txt"];
+    for (var i = 0; i < ids.length; i++) {
+      document.getElementById(ids[i]).value = "";
+    }
+    limparErroCampo("titulo");
+    document.getElementById("estoque").value = "1";
+    document.getElementById("peso_base").value = "300";
+    pesoEditadoManual = false;
+    atualizarPreviewPeso();
+
+    var chks = ["cons_sem_marcas", "cons_amarelo", "cons_manchas", "cons_grifos", "cons_amassados", "cons_rasgos", "dif_dedicatoria", "dif_autografo", "dif_outros_chk"];
+    for (var j = 0; j < chks.length; j++) {
+      document.getElementById(chks[j]).checked = false;
+    }
+    toggleOutrosTexto();
+    syncPills();
+  }
+
+  function editarLivro(idx) {
+    var b = lote[idx];
+    if (!b) return;
+    editandoIdx = idx;
+
+    document.getElementById("tipo_publicacao").value = b.tipo_publicacao || "Livro";
+    document.getElementById("novo_usado").value = b.novo_usado || "Usado";
+    document.getElementById("isbn").value = b.isbn || "";
+    document.getElementById("titulo").value = b.titulo || "";
+    document.getElementById("loja_unidade").checked = !!b.loja_unidade;
+    document.getElementById("loja_combo").checked = !!b.loja_combo;
+    document.getElementById("sku").value = b.sku || "";
+    document.getElementById("cod_barras").value = b.cod_barras || "";
+    document.getElementById("autor").value = b.autor || "";
+    document.getElementById("editora").value = b.editora || "";
+    document.getElementById("acabamento").value = b.acabamento || "Brochura";
+    document.getElementById("paginas").value = b.paginas || "";
+    document.getElementById("ano").value = b.ano || "";
+    document.getElementById("idioma").value = b.idioma || "Português";
+    document.getElementById("preco").value = b.preco || "";
+    document.getElementById("estoque").value = b.estoque || "1";
+    document.getElementById("peso_base").value = b.peso_base || b.peso_final || "300";
+    document.getElementById("peso_somar_emb").checked = (b.peso_somar_emb !== false);
+    pesoEditadoManual = true;
+    atualizarPreviewPeso();
+    document.getElementById("vol_edicao").value = b.vol_edicao || "";
+    document.getElementById("descricao").value = b.descricao || "";
+    document.getElementById("cons_sem_marcas").checked = !!b.cons_sem_marcas;
+    document.getElementById("cons_amarelo").checked = !!b.cons_amarelo;
+    document.getElementById("cons_manchas").checked = !!b.cons_manchas;
+    document.getElementById("cons_grifos").checked = !!b.cons_grifos;
+    document.getElementById("cons_amassados").checked = !!b.cons_amassados;
+    document.getElementById("cons_rasgos").checked = !!b.cons_rasgos;
+    document.getElementById("dif_dedicatoria").checked = !!b.dif_dedicatoria;
+    document.getElementById("dif_autografo").checked = !!b.dif_autografo;
+    document.getElementById("dif_outros_chk").checked = !!b.dif_outros_chk;
+    document.getElementById("dif_outros_txt").value = b.dif_outros_txt || "";
+    document.getElementById("ev_venda").checked = (b.ev_venda !== false);
+    document.getElementById("estante").value = b.estante || "";
+    document.getElementById("assunto").value = b.assunto || "";
+
+    toggleOutrosTexto();
+    syncPills();
+
+    var banner = document.getElementById("edit-banner");
+    banner.style.display = "flex";
+    document.getElementById("edit-banner-text").textContent = "Editando: " + b.titulo;
+    var btn = document.getElementById("btn-submit");
+    btn.textContent = "Salvar Alterações no Item";
+    btn.className = "btn-edit-save";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function cancelarEdicao() {
+    editandoIdx = -1;
+    document.getElementById("edit-banner").style.display = "none";
+    var btn = document.getElementById("btn-submit");
+    btn.textContent = "+ Salvar Livro no Lote";
+    btn.className = "btn-add";
+    limparCamposParaProximo();
+  }
+
+  function removerLivro(idx) {
+    if (editandoIdx === idx) cancelarEdicao();
+    else if (editandoIdx > idx) editandoIdx--;
+    lote.splice(idx, 1);
+    gravarStorage(STORAGE_KEY, lote);
+    renderizarLista();
+    mostrarToast("Item removido do lote.", "");
+  }
+
+  function limparLote() {
+    if (lote.length === 0) {
+      mostrarToast("O lote já está vazio.", "");
+      return;
+    }
+    if (!confirm("Apagar todos os " + lote.length + " itens salvos neste lote?")) return;
+    cancelarEdicao();
+    lote = [];
+    gravarStorage(STORAGE_KEY, lote);
+    renderizarLista();
+    mostrarToast("Lote limpo.", "");
+  }
+
+  function escapeHTML(s) {
+    return String(s || "").replace(/[&<>"']/g, function(ch) {
+      var m = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+      return m[ch];
+    });
+  }
+
+  function renderizarLista() {
+    document.getElementById("count-badge").textContent = lote.length + (lote.length === 1 ? " item" : " itens");
+    var container = document.getElementById("lista-livros");
+    if (lote.length === 0) {
+      container.innerHTML = '<div class="book-meta">Nenhum item no lote ainda.</div>';
+      return;
+    }
+    var html = [];
+    for (var i = 0; i < lote.length; i++) {
+      var b = lote[i];
+      html.push(
+        '<div class="book-item">' +
+          '<div style="min-width:0;">' +
+            '<strong style="font-size:0.9rem;">' + escapeHTML(b.titulo) + '</strong>' +
+            '<div class="book-meta">' +
+              escapeHTML(b.autor || "Sem autor") + ' • ' + escapeHTML(b.editora || "Sem editora") + ' (' + escapeHTML(b.ano || "s/d") + ')<br/>' +
+              'SKU: ' + escapeHTML(b.sku || "—") + ' • ISBN: ' + escapeHTML(b.isbn || "s/n") + ' • R$ ' + escapeHTML(b.preco || "0,00") + ' • ' + escapeHTML(b.peso_final || b.peso_base || "—") + 'g • ' + escapeHTML(b.estante || "Sem estante") +
+            '</div>' +
+          '</div>' +
+          '<div class="book-actions">' +
+            '<button type="button" class="btn-sm btn-ghost" onclick="editarLivro(' + i + ')">Editar</button>' +
+            '<button type="button" class="btn-sm btn-danger" onclick="removerLivro(' + i + ')">X</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+    container.innerHTML = html.join("");
+  }
+
+  function fmtBool(v) {
+    var mode = document.getElementById("csv_bool_fmt").value;
+    if (mode === "sim_vazio") return v ? "Sim" : "";
+    if (mode === "true_false") return v ? "TRUE" : "FALSE";
+    return v ? "Sim" : "Não";
+  }
+
+  // Monta linha ordenada exatamente segundo CSV_HEADERS (31 colunas)
+  function itemParaLinhaArray(b) {
+    var difOutrosVal = b.dif_outros_chk
+      ? (b.dif_outros_txt ? b.dif_outros_txt : fmtBool(true))
+      : fmtBool(false);
+
+    return [
+      b.tipo_publicacao || "Livro",
+      b.novo_usado || "Usado",
+      b.isbn || "",
+      b.titulo || "",
+      fmtBool(!!b.loja_unidade),
+      fmtBool(!!b.loja_combo),
+      b.sku || "",
+      b.cod_barras || "",
+      b.autor || "",
+      b.editora || "",
+      b.acabamento || "",
+      b.paginas || "",
+      b.ano || "",
+      b.idioma || "Português",
+      b.preco || "",
+      b.estoque || "1",
+      b.peso_final || b.peso_base || "",
+      b.vol_edicao || "",
+      String(b.descricao || "").replace(/\r?\n+/g, " "),
+      fmtBool(!!b.cons_sem_marcas),
+      fmtBool(!!b.cons_amarelo),
+      fmtBool(!!b.cons_manchas),
+      fmtBool(!!b.cons_grifos),
+      fmtBool(!!b.cons_amassados),
+      fmtBool(!!b.cons_rasgos),
+      fmtBool(!!b.dif_dedicatoria),
+      fmtBool(!!b.dif_autografo),
+      difOutrosVal,
+      fmtBool(b.ev_venda !== false),
+      b.estante || "",
+      b.assunto || ""
+    ];
+  }
+
+  function escapeCSVCell(val, sep) {
+    var s = String(val == null ? "" : val);
+    var precisaAspas = s.indexOf(sep) !== -1 || s.indexOf('"') !== -1 || s.indexOf("\n") !== -1 || s.indexOf("\r") !== -1;
+    if (!precisaAspas) return s;
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+
+  function gerarConteudoCSV() {
+    var sep = document.getElementById("csv_sep").value || ",";
+    var linhas = [];
+    linhas.push(CSV_HEADERS.map(function(h) { return escapeCSVCell(h, sep); }).join(sep));
+    var ordenado = lote.slice().reverse();
+    for (var i = 0; i < ordenado.length; i++) {
+      var cols = itemParaLinhaArray(ordenado[i]);
+      linhas.push(cols.map(function(v) { return escapeCSVCell(v, sep); }).join(sep));
+    }
+    return "\uFEFF" + linhas.join("\r\n") + "\r\n";
+  }
+
+  function nomeArquivoCSV() {
+    var d = new Date();
+    var yyyy = d.getFullYear();
+    var mm = String(d.getMonth() + 1); if (mm.length < 2) mm = "0" + mm;
+    var dd = String(d.getDate()); if (dd.length < 2) dd = "0" + dd;
+    return "acervo_svt_" + yyyy + "-" + mm + "-" + dd + ".csv";
+  }
+
+  function dispararDownloadCSV(csvText, filename) {
+    // 1. Tenta download via Blob (padrão desktop/mobile moderno)
+    try {
+      var blob = new Blob([csvText], { type: "text/csv;charset=utf-8;" });
+      if (window.navigator && typeof window.navigator.msSaveOrOpenBlob === "function") {
+        window.navigator.msSaveOrOpenBlob(blob, filename);
+        return true;
+      }
+      var url = (window.URL || window.webkitURL).createObjectURL(blob);
+      var a = document.createElement("a");
+      a.style.display = "none";
+      a.href = url;
+      a.setAttribute("download", filename);
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() {
+        try { (window.URL || window.webkitURL).revokeObjectURL(url); } catch (e) {}
+      }, 60000);
+      return true;
+    } catch (e) {}
+
+    // 2. Fallback via Data URI (funciona em WebViews onde Blob URL é bloqueado)
+    try {
+      var a2 = document.createElement("a");
+      a2.style.display = "none";
+      a2.href = "data:text/csv;charset=utf-8," + encodeURIComponent(csvText);
+      a2.setAttribute("download", filename);
+      document.body.appendChild(a2);
+      a2.click();
+      document.body.removeChild(a2);
+      return true;
+    } catch (e2) {
+      return false;
+    }
+  }
+
+  function exportarCSVImpecavel() {
+    if (lote.length === 0) {
+      setStatus("Adicione pelo menos 1 item no lote antes de exportar o CSV!", true);
+      return;
+    }
+    var csvText = gerarConteudoCSV();
+    var filename = nomeArquivoCSV();
+    var ok = dispararDownloadCSV(csvText, filename);
+    if (ok) {
+      setStatus("CSV exportado (" + lote.length + " itens, 31 colunas)! Se o navegador bloquear download, use 'Ver / Copiar CSV'.", false, true);
+    } else {
+      abrirModalCSV();
+      setStatus("Download bloqueado neste navegador. Copie ou compartilhe o CSV pela janela aberta.", true);
+    }
+  }
+
+  function abrirModalCSV() {
+    if (lote.length === 0) {
+      setStatus("Adicione pelo menos 1 item no lote antes de visualizar o CSV!", true);
+      return;
+    }
+    var csvText = gerarConteudoCSV();
+    document.getElementById("csv-modal-title").textContent = "CSV Pronto — " + lote.length + " item(ns), 31 colunas";
+    document.getElementById("csv-modal-text").value = csvText.replace(/^\uFEFF/, "");
+    document.getElementById("btn-share-native").style.display = (navigator.share ? "inline-block" : "none");
+    document.getElementById("csv-modal").classList.add("open");
+  }
+
+  function fecharModalCSV() {
+    document.getElementById("csv-modal").classList.remove("open");
+  }
+
+  function baixarCSVDoModal() {
+    if (lote.length === 0) return;
+    dispararDownloadCSV(gerarConteudoCSV(), nomeArquivoCSV());
+    mostrarToast("Download do CSV disparado!", "ok");
+  }
+
+  function copiarCSVTexto() {
+    var ta = document.getElementById("csv-modal-text");
+    ta.focus();
+    ta.select();
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(ta.value).then(function() {
+          mostrarToast("CSV copiado para a área de transferência!", "ok");
+        }, function() {
+          document.execCommand("copy");
+          mostrarToast("CSV copiado!", "ok");
+        });
+      } else {
+        document.execCommand("copy");
+        mostrarToast("CSV copiado!", "ok");
+      }
+    } catch (e) {
+      mostrarToast("Selecione e copie o texto manualmente.", "err");
+    }
+  }
+
+  function compartilharCSVNativo() {
+    if (!navigator.share) return;
+    var csvText = gerarConteudoCSV();
+    var filename = nomeArquivoCSV();
+    try {
+      var file = new File([csvText], filename, { type: "text/csv;charset=utf-8" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: filename });
+        return;
+      }
+    } catch (e) {}
+    navigator.share({ title: filename, text: csvText.replace(/^\uFEFF/, "") }).catch(function() {});
+  }
+
+  function exportarXLSX() {
+    if (lote.length === 0) {
+      setStatus("Adicione pelo menos 1 item no lote antes de exportar.", true);
+      return;
+    }
+    if (typeof XLSX === "undefined") {
+      setStatus("Biblioteca XLSX indisponível offline. Use 'Exportar CSV' (100% offline!).", true);
+      return;
+    }
+    var ordenado = lote.slice().reverse();
+    var aoa = [CSV_HEADERS].concat(ordenado.map(itemParaLinhaArray));
+    var ws = XLSX.utils.aoa_to_sheet(aoa);
+    var wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Acervo_SVT");
+    XLSX.writeFile(wb, nomeArquivoCSV().replace(/\.csv$/, ".xlsx"));
+    setStatus("Planilha Excel (.XLSX) exportada com " + lote.length + " itens e 31 colunas!", false, true);
+  }
+
+  // Parser RFC 4180 para reimportar CSV salvo anteriormente
+  function parseCSVText(text) {
+    var clean = String(text || "").replace(/^\uFEFF/, "");
+    var firstLine = clean.split(/\r?\n/)[0] || "";
+    var sep = (firstLine.split(";").length > firstLine.split(",").length) ? ";" : ",";
+    var rows = [];
+    var row = [], cell = "", inQuotes = false;
+    for (var i = 0; i < clean.length; i++) {
+      var ch = clean[i];
+      if (inQuotes) {
+        if (ch === '"') {
+          if (clean[i + 1] === '"') { cell += '"'; i++; }
+          else inQuotes = false;
+        } else {
+          cell += ch;
+        }
+      } else {
+        if (ch === '"') inQuotes = true;
+        else if (ch === sep) { row.push(cell); cell = ""; }
+        else if (ch === "\r" || ch === "\n") {
+          if (ch === "\r" && clean[i + 1] === "\n") i++;
+          row.push(cell);
+          if (row.some(function(c) { return c.trim() !== ""; })) rows.push(row);
+          row = []; cell = "";
+        } else {
+          cell += ch;
+        }
+      }
+    }
+    if (cell.length > 0 || row.length > 0) {
+      row.push(cell);
+      if (row.some(function(c) { return c.trim() !== ""; })) rows.push(row);
+    }
+    return rows;
+  }
+
+  function parseBoolCell(v) {
+    var s = String(v || "").trim().toLowerCase();
+    return s === "sim" || s === "true" || s === "1" || s === "x";
+  }
+
+  function importarCSVArquivo(ev) {
+    var file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        var rows = parseCSVText(String(e.target.result || ""));
+        if (rows.length < 2) {
+          setStatus("CSV vazio ou sem linhas de dados.", true);
+          return;
+        }
+        var importados = 0;
+        for (var r = 1; r < rows.length; r++) {
+          var c = rows[r];
+          if (!c[3] || !c[3].trim()) continue;
+          var outrosRaw = (c[27] || "").trim();
+          var outrosLow = outrosRaw.toLowerCase();
+          var outrosOn = outrosRaw !== "" && outrosLow !== "não" && outrosLow !== "nao" && outrosLow !== "false" && outrosLow !== "0";
+          var outrosTxt = (outrosOn && outrosLow !== "sim" && outrosLow !== "true" && outrosLow !== "1") ? outrosRaw : "";
+
+          lote.unshift({
+            tipo_publicacao: c[0] || "Livro",
+            novo_usado: c[1] || "Usado",
+            isbn: c[2] || "",
+            titulo: c[3] || "",
+            loja_unidade: parseBoolCell(c[4]),
+            loja_combo: parseBoolCell(c[5]),
+            sku: c[6] || "",
+            cod_barras: c[7] || "",
+            autor: c[8] || "",
+            editora: c[9] || "",
+            acabamento: c[10] || "Brochura",
+            paginas: c[11] || "",
+            ano: c[12] || "",
+            idioma: c[13] || "Português",
+            preco: c[14] || "",
+            estoque: c[15] || "1",
+            peso_base: c[16] || "300",
+            peso_somar_emb: false,
+            peso_final: c[16] || "300",
+            vol_edicao: c[17] || "",
+            descricao: c[18] || "",
+            cons_sem_marcas: parseBoolCell(c[19]),
+            cons_amarelo: parseBoolCell(c[20]),
+            cons_manchas: parseBoolCell(c[21]),
+            cons_grifos: parseBoolCell(c[22]),
+            cons_amassados: parseBoolCell(c[23]),
+            cons_rasgos: parseBoolCell(c[24]),
+            dif_dedicatoria: parseBoolCell(c[25]),
+            dif_autografo: parseBoolCell(c[26]),
+            dif_outros_chk: outrosOn,
+            dif_outros_txt: outrosTxt,
+            ev_venda: parseBoolCell(c[28]),
+            estante: c[29] || "",
+            assunto: c[30] || ""
+          });
+          importados++;
+        }
+        gravarStorage(STORAGE_KEY, lote);
+        renderizarLista();
+        pulsarBadge();
+        setStatus("Importados " + importados + " item(ns) do CSV para o lote atual!", false, true);
+      } catch (err) {
+        setStatus("Erro ao importar CSV: " + err.message, true);
+      }
+      ev.target.value = "";
+    };
+    reader.readAsText(file, "UTF-8");
+  }
+
+  atualizarPreviewPeso();
+  syncPills();
+  renderizarLista();
+</script>
+</body>
+</html>
