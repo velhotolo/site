@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>The Old Fool — Indie Dev, 3D Tools &amp; Lightweight Software</title>
-  <meta name="description" content="The Old Fool's indie studio: The Bosana Tales, Old Fool's IDE, MeshWright 3D, Sculptizer Studio, Code Vault Studio, and more to come." />
+  <title>The Old Fool — 3D Tools, Creative Utilities &amp; Lightweight Software</title>
+  <meta name="description" content="The Old Fool's independent software workshop: MeshWright3D 1.4, Splash 3D Painter 1.0, Zapper UV Studio 1.2, Sprite Smith v1.0, Dungeon Creator v1.2, and Glypton Studio 1.0 (coming soon)." />
   <style>
     :root {
       --bg:            #0f1115;
@@ -19,6 +19,7 @@
       --cyan:          #45d4c2;
       --blue:          #66bfff;
       --purple:        #b380ff;
+      --purple-glow:   rgba(179, 128, 255, 0.14);
       --green:         #52c47a;
       --text:          #edf0f7;
       --text-muted:    #9aa3b2;
@@ -36,7 +37,7 @@
       background-color: var(--bg);
       background-image:
         radial-gradient(circle at 18% 0%, rgba(235, 174, 46, 0.09), transparent 42%),
-        radial-gradient(circle at 85% 15%, rgba(69, 212, 194, 0.06), transparent 38%),
+        radial-gradient(circle at 85% 15%, rgba(179, 128, 255, 0.08), transparent 40%),
         linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
         linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
       background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
@@ -53,7 +54,7 @@
       position: sticky;
       top: 0;
       z-index: 100;
-      background: rgba(15, 17, 21, 0.82);
+      background: rgba(15, 17, 21, 0.86);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
@@ -118,9 +119,9 @@
     }
 
     .nav-links a {
-      padding: 7px 12px;
+      padding: 7px 11px;
       border-radius: 8px;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       font-weight: 600;
       color: var(--text-muted);
       text-decoration: none;
@@ -130,6 +131,17 @@
     .nav-links a:hover {
       color: var(--text);
       background: rgba(255, 255, 255, 0.05);
+    }
+
+    .nav-soon {
+      color: #d6bcff !important;
+      background: rgba(179, 128, 255, 0.12);
+      border: 1px solid rgba(179, 128, 255, 0.35);
+    }
+
+    .nav-soon:hover {
+      background: rgba(179, 128, 255, 0.22) !important;
+      color: #f0e6ff !important;
     }
 
     .nav-cta {
@@ -175,7 +187,7 @@
     }
 
     .hero h1 {
-      font-size: clamp(2.2rem, 4.4vw, 3.4rem);
+      font-size: clamp(2.15rem, 4.3vw, 3.35rem);
       line-height: 1.08;
       font-weight: 850;
       letter-spacing: -0.025em;
@@ -189,7 +201,7 @@
     }
 
     .hero-lead {
-      font-size: 1.08rem;
+      font-size: 1.06rem;
       color: var(--text-muted);
       max-width: 600px;
       margin-bottom: 26px;
@@ -236,6 +248,18 @@
 
     .btn-primary:hover {
       background: linear-gradient(135deg, #ffd46b, var(--amber-bright));
+      border-color: transparent;
+    }
+
+    .btn-purple {
+      background: linear-gradient(135deg, #c79dff, #8b55f0);
+      color: #10091c;
+      border-color: transparent;
+      box-shadow: 0 6px 20px rgba(179, 128, 255, 0.26);
+    }
+
+    .btn-purple:hover {
+      background: linear-gradient(135deg, #d7b8ff, #9e6eff);
       border-color: transparent;
     }
 
@@ -318,7 +342,7 @@
       position: absolute;
       inset: 0 0 auto 0;
       height: 3px;
-      background: linear-gradient(90deg, var(--amber), var(--cyan), var(--purple));
+      background: linear-gradient(90deg, var(--purple), var(--amber), var(--cyan), var(--green));
     }
 
     .workshop-title {
@@ -419,18 +443,78 @@
       box-shadow: 0 16px 36px rgba(0, 0, 0, 0.4);
     }
 
-    .project-card.featured {
+    .project-card.span-2 {
       grid-column: span 2;
-      background: linear-gradient(180deg, rgba(235, 174, 46, 0.05), var(--bg-elev) 36%);
+    }
+
+    .project-card.glypton-card {
+      grid-column: span 2;
+      border-color: rgba(179, 128, 255, 0.42);
+      background:
+        radial-gradient(circle at 12% 0%, rgba(179, 128, 255, 0.14), transparent 46%),
+        radial-gradient(circle at 88% 10%, rgba(235, 174, 46, 0.08), transparent 42%),
+        var(--bg-elev);
+    }
+
+    .project-card.flagship-live {
+      grid-column: span 2;
+      background:
+        radial-gradient(circle at 85% 0%, rgba(69, 212, 194, 0.09), transparent 44%),
+        var(--bg-elev);
+      border-color: rgba(69, 212, 194, 0.25);
+    }
+
+    /* Tool Card Header with Native Thumbnail */
+    .tool-layout {
+      display: grid;
+      grid-template-columns: 186px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .flagship-live .tool-layout {
+      grid-template-columns: 210px 1fr;
+      gap: 24px;
+    }
+
+    .tool-thumb {
+      width: 100%;
+      aspect-ratio: 5 / 4;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #0b0d12;
+      cursor: zoom-in;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .tool-thumb:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+
+    .tool-thumb img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
     }
 
     .card-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
+    }
+
+    .badge-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .badge {
@@ -445,37 +529,150 @@
       background: var(--bg-card);
     }
 
-    .badge-amber  { color: var(--amber-bright); border-color: rgba(235, 174, 46, 0.38); background: rgba(235, 174, 46, 0.10); }
-    .badge-green  { color: var(--green);        border-color: rgba(82, 196, 122, 0.35); background: rgba(82, 196, 122, 0.10); }
-    .badge-cyan   { color: var(--cyan);         border-color: rgba(69, 212, 194, 0.35); background: rgba(69, 212, 194, 0.10); }
-    .badge-purple { color: var(--purple);       border-color: rgba(179, 128, 255, 0.35); background: rgba(179, 128, 255, 0.10); }
-    .badge-blue   { color: var(--blue);         border-color: rgba(102, 191, 255, 0.35); background: rgba(102, 191, 255, 0.10); }
+    .badge-amber   { color: var(--amber-bright); border-color: rgba(235, 174, 46, 0.38); background: rgba(235, 174, 46, 0.10); }
+    .badge-green   { color: var(--green);        border-color: rgba(82, 196, 122, 0.40); background: rgba(82, 196, 122, 0.12); }
+    .badge-cyan    { color: var(--cyan);         border-color: rgba(69, 212, 194, 0.35); background: rgba(69, 212, 194, 0.10); }
+    .badge-purple  { color: #d8bfff;             border-color: rgba(179, 128, 255, 0.48); background: rgba(179, 128, 255, 0.16); }
+    .badge-blue    { color: var(--blue);         border-color: rgba(102, 191, 255, 0.35); background: rgba(102, 191, 255, 0.10); }
+
+    .status-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      margin-right: 6px;
+      vertical-align: middle;
+      box-shadow: 0 0 8px currentColor;
+    }
 
     .project-card h3 {
       font-size: 1.38rem;
       font-weight: 800;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       color: var(--text);
+    }
+
+    .glypton-card h3 {
+      font-size: 1.6rem;
     }
 
     .project-card p {
       color: var(--text-muted);
-      font-size: 0.95rem;
-      margin-bottom: 12px;
+      font-size: 0.94rem;
+      margin-bottom: 10px;
     }
 
     .project-card p:last-child { margin-bottom: 0; }
 
-    .tag-row {
+    /* Highlight Grid inside Glypton Studio Card */
+    .feature-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 16px 0 18px;
+    }
+
+    .feature-box {
+      background: rgba(15, 17, 21, 0.55);
+      border: 1px solid rgba(179, 128, 255, 0.22);
+      border-radius: 9px;
+      padding: 10px 12px;
+    }
+
+    .feature-box strong {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .feature-box span {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    /* Glypton Media Gallery */
+    .media-hero {
+      background: var(--bg-card);
+      border: 1px solid rgba(179, 128, 255, 0.30);
+      border-radius: 11px;
+      overflow: hidden;
+      cursor: zoom-in;
+      margin-bottom: 14px;
+      transition: border-color 0.16s ease, transform 0.16s ease;
+    }
+
+    .media-hero:hover {
+      border-color: var(--amber);
+      transform: translateY(-2px);
+    }
+
+    .media-hero img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #0b0d12;
+    }
+
+    .media-gallery {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .media-tile {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: zoom-in;
+      transition: border-color 0.16s ease, transform 0.16s ease;
+    }
+
+    .media-tile:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+
+    .media-tile img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #0b0d12;
+    }
+
+    .media-caption {
+      padding: 9px 12px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
       display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 8px;
       flex-wrap: wrap;
-      margin-top: 10px;
+    }
+
+    .media-caption strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .tag-row {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-top: 12px;
     }
 
     .tag {
       font-family: var(--font-mono);
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       color: var(--text-muted);
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -485,10 +682,103 @@
 
     .card-actions {
       display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 10px;
       flex-wrap: wrap;
-      padding-top: 12px;
+      padding-top: 14px;
       border-top: 1px solid var(--border);
+    }
+
+    .card-actions-left {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .review-note {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: #d6bcff;
+    }
+
+    /* Pipeline Banner Note */
+    .pipeline-note {
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--cyan);
+      border-radius: 0 10px 10px 0;
+      padding: 14px 18px;
+      margin-bottom: 24px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .pipeline-note strong {
+      color: var(--text);
+    }
+
+    /* Lightbox Modal */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(8, 10, 14, 0.92);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox-inner {
+      max-width: min(1160px, 95vw);
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+    }
+
+    .lightbox img {
+      max-width: 100%;
+      max-height: 82vh;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
+      background: #090b0f;
+    }
+
+    .lightbox-caption {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .lightbox-close {
+      position: fixed;
+      top: 20px;
+      right: 24px;
+      background: var(--bg-card);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 8px 14px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .lightbox-close:hover {
+      background: var(--bg-card-hover);
+      color: var(--amber-bright);
     }
 
     /* Donation Box */
@@ -578,10 +868,26 @@
 
     .footer-inner strong { color: var(--amber); }
 
-    @media (max-width: 920px) {
+    @media (max-width: 960px) {
       .hero, .donate-panel { grid-template-columns: 1fr; }
-      .projects-grid { grid-template-columns: 1fr; }
-      .project-card.featured { grid-column: span 1; }
+      .projects-grid, .media-gallery { grid-template-columns: 1fr; }
+      .feature-strip { grid-template-columns: repeat(2, 1fr); }
+      .project-card.span-2,
+      .project-card.glypton-card,
+      .project-card.flagship-live { grid-column: span 1; }
+    }
+
+    @media (max-width: 640px) {
+      .tool-layout,
+      .flagship-live .tool-layout {
+        grid-template-columns: 1fr;
+      }
+      .tool-thumb {
+        max-width: 210px;
+      }
+      .feature-strip {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
@@ -594,15 +900,16 @@
         <span class="brand-mark">OF</span>
         <span class="brand-text">
           <span class="brand-name">The Old Fool</span>
-          <span class="brand-sub">Indie Dev &amp; 3D Toolmaker</span>
+          <span class="brand-sub">3D Tools &amp; Lightweight Software</span>
         </span>
       </a>
       <nav class="nav-links">
-        <a href="#bosana-tales">Bosana Tales</a>
-        <a href="#old-fools-ide">IDE</a>
+        <a href="#glypton" class="nav-soon">Glypton 1.0 • Soon</a>
         <a href="#meshwright">MeshWright 3D</a>
-        <a href="#sculptizer">Sculptizer</a>
-        <a href="#code-vault">Code Vault</a>
+        <a href="#splash-painter">Splash 3D</a>
+        <a href="#zapper-uv">Zapper UV</a>
+        <a href="#spritesmith">SpriteSmith</a>
+        <a href="#dungeon-creator">Dungeon Creator</a>
         <a href="#donate" class="nav-cta">Support</a>
       </nav>
     </div>
@@ -613,15 +920,17 @@
     <!-- HERO -->
     <section class="hero">
       <div>
-        <div class="eyebrow">Independent Workshop • Zero Bloat</div>
-        <h1>Games, 3D tools &amp; lean software crafted by <span>The Old Fool</span>.</h1>
+        <div class="eyebrow">Independent Workshop • Focused on Tools</div>
+        <h1>Lean 3D tools &amp; creative software built by <span>The Old Fool</span>.</h1>
         <p class="hero-lead">
-          Ten years of 3D artistry meet a passion for lightweight, distraction-free Lua and LÖVE2D engineering.
-          No telemetry, no gigabytes of bloat — just honest indie games and practical tools built to ship real work.
+          Ten years of 3D artistry meet fast, distraction-free LuaJIT and LÖVE 11.5 engineering.
+          No telemetry, no gigabytes of bloat — just focused tools for modeling, UV unwrapping, PBR painting,
+          pixel animation, and tabletop maps. <strong>Glypton Studio 1.0</strong> is currently under review and launching soon.
         </p>
 
         <div class="hero-actions">
-          <a href="#projects" class="btn btn-primary">Explore Projects</a>
+          <a href="#glypton" class="btn btn-purple">Coming Soon: Glypton Studio 1.0</a>
+          <a href="#tools" class="btn btn-primary">Explore 5 Live Tools</a>
           <a href="#donate" class="btn">Support the Workshop</a>
         </div>
 
@@ -669,170 +978,329 @@
           </div>
           <div class="stat-item">
             <div class="stat-num">5</div>
-            <div class="stat-label">Active Indie Projects</div>
+            <div class="stat-label">Published Tools Live</div>
           </div>
           <div class="stat-item">
-            <div class="stat-num">LÖVE2D</div>
-            <div class="stat-label">Lua &amp; FFI Core Stack</div>
+            <div class="stat-num">1</div>
+            <div class="stat-label">In Review (Glypton 1.0)</div>
           </div>
           <div class="stat-item">
-            <div class="stat-num">0 KB</div>
-            <div class="stat-label">Telemetry or Bloat</div>
+            <div class="stat-num">LÖVE 11.5</div>
+            <div class="stat-label">LuaJIT &amp; FFI Core Stack</div>
           </div>
         </div>
         <div class="workshop-quote">
-          "Build the tools you wish existed, decouple the monolith, and ship something real."
+          "Stepping back from games to study harder and double down on what I do best: lean, practical tools that help artists ship real work."
         </div>
       </aside>
     </section>
 
-    <!-- PROJECTS SECTION -->
-    <section id="projects">
+    <!-- UPCOMING FLAGSHIP ANNOUNCEMENT -->
+    <section id="glypton" style="margin-bottom: 64px;">
       <div class="section-head">
         <div>
-          <h2>The <span>Projects</span></h2>
-          <p>Games, 3D modeling &amp; sculpting experiments, and everyday developer utilities.</p>
+          <h2>Coming <span>Soon</span></h2>
+          <p>Next major release currently under review before going live.</p>
         </div>
+      </div>
+
+      <article class="project-card glypton-card">
+        <div>
+          <div class="card-top">
+            <div class="badge-group">
+              <span class="badge badge-purple"><span class="status-dot"></span>In Review • Coming Soon</span>
+              <span class="badge badge-amber">3D Digital Sculpting</span>
+            </div>
+            <span class="badge badge-cyan">6M+ Triangles Real-Time</span>
+          </div>
+
+          <h3>Glypton Studio 1.0</h3>
+          <p>
+            A lightweight real-time 3D sculpting workstation powered by flat <strong>LuaJIT FFI memory buffers</strong>
+            and custom GLSL viewport shaders — bringing responsive, multi-million-triangle sculpting to a tiny, fast
+            LÖVE 11.5 desktop app with zero bloat.
+          </p>
+          <p>
+            Currently undergoing final review and testing across different hardware tiers before public release.
+            Built with multi-layer SubTools featuring <strong>Freeze &amp; Opacity</strong> controls,
+            memory-safe Undo/Redo, and 3D-print-ready exports.
+          </p>
+
+          <div class="feature-strip">
+            <div class="feature-box">
+              <strong>19 Brushes</strong>
+              <span>Sculpt, Wax, Clay Buildup, Sharp Carve, Trim Polish, Snake Hook, Mask &amp; more</span>
+            </div>
+            <div class="feature-box">
+              <strong>18 Shaders</strong>
+              <span>Clay, Red Wax, Cavity Matte, Skin Soft, Bronze, Jade, Zebra, Normal + Custom Sphere Map</span>
+            </div>
+            <div class="feature-box">
+              <strong>Layers &amp; Pose</strong>
+              <span>Layers with Vis, Freeze &amp; Opacity, X &amp; Radial Symmetry, Subdiv levels &amp; Key/Peg tools</span>
+            </div>
+            <div class="feature-box">
+              <strong>Export &amp; Input</strong>
+              <span>OBJ / STL (Binary &amp; ASCII) / 3MF export, voxel remesh, CSG &amp; Linux XInput2 pen pressure</span>
+            </div>
+          </div>
+
+          <!-- MAIN GLYPTON STUDIO 1.0 CAPTURE -->
+          <figure class="media-hero" data-lightbox="assets/glypton_studio_1_0.jpg" data-caption="Glypton Studio 1.0 — Shaders Tab (18 Sculpt Shaders), Layers (Freeze &amp; Opacity), Quad-Sphere (2,402 Verts / 4,800 Tris @ 59 FPS)">
+            <img src="assets/glypton_studio_1_0.jpg" alt="Glypton Studio 1.0 interface showing 18 sculpt shaders, Layers panel with Freeze and Opacity, and Quad-Sphere viewport" />
+            <figcaption class="media-caption">
+              <strong>Glypton Studio 1.0 — Official Workspace Preview</strong>
+              <span>18 Sculpt Shaders • Freeze &amp; Opacity SubTools • Click to zoom</span>
+            </figcaption>
+          </figure>
+
+          <!-- EARLY ENGINE STRESS-TEST CAPTURES (TRANSPARENTLY LABELED) -->
+          <div class="media-gallery">
+            <figure class="media-tile" data-lightbox="assets/sculptizer_v4_portrait_4m_tris.jpg" data-caption="Early Engine Build (Sculptizer v4) — Portrait Sculpt (2.17M Verts / 4.35M Tris @ 35 FPS)">
+              <img src="assets/sculptizer_v4_portrait_4m_tris.jpg" alt="Early Sculptizer v4 engine build sculpting a portrait at 4.35 million triangles" loading="lazy" />
+              <figcaption class="media-caption">
+                <strong>Engine Stress Test — 4.35M Tris</strong>
+                <span>Pre-release build • 2.17M verts @ 35 FPS</span>
+              </figcaption>
+            </figure>
+            <figure class="media-tile" data-lightbox="assets/sculptizer_v4_hussar_6m_tris.jpg" data-caption="Early Engine Build (Sculptizer v4) — British Hussar Bust (3.18M Verts / 6.36M Tris @ 33 FPS)">
+              <img src="assets/sculptizer_v4_hussar_6m_tris.jpg" alt="Early Sculptizer v4 engine build sculpting a British Hussar bust at 6.36 million triangles" loading="lazy" />
+              <figcaption class="media-caption">
+                <strong>Engine Stress Test — 6.36M Tris</strong>
+                <span>Pre-release build • 3.18M verts @ 33 FPS</span>
+              </figcaption>
+            </figure>
+          </div>
+
+          <div class="tag-row">
+            <span class="tag">LÖVE 11.5</span>
+            <span class="tag">LuaJIT FFI</span>
+            <span class="tag">6 Tabs (Sculpt • Keys • Pose • Shaders • Groups • Utils)</span>
+            <span class="tag">OBJ / STL / 3MF</span>
+            <span class="tag">See-Through &amp; Always-on-Top</span>
+            <span class="tag">FoV (mm) Camera</span>
+          </div>
+        </div>
+
+        <div class="card-actions">
+          <div class="card-actions-left">
+            <!-- TODO: replace with direct Glypton Studio 1.0 itch.io URL once published -->
+            <a href="https://oldfoolcoding.itch.io/" target="_blank" rel="noopener noreferrer" class="btn btn-purple btn-sm">Follow on itch.io for Release</a>
+            <a href="https://oldfoolcoding.itch.io/meshwright3d" target="_blank" rel="noopener noreferrer" class="btn btn-sm">Try MeshWright3D Meanwhile</a>
+          </div>
+          <span class="review-note">Status: Under review • Launching soon</span>
+        </div>
+      </article>
+    </section>
+
+    <!-- PUBLISHED TOOLS SECTION -->
+    <section id="tools">
+      <div class="section-head">
+        <div>
+          <h2>Published <span>Tools</span></h2>
+          <p>All 5 tools currently live and available on itch.io.</p>
+        </div>
+      </div>
+
+      <div class="pipeline-note">
+        <strong>One lightweight toolkit:</strong> standalone tools for modeling &amp; retopology (<em>MeshWright3D</em>), UV unwrapping (<em>Zapper UV Studio</em>), and PBR texturing (<em>Splash 3D Painter</em>) — soon joined by <em>Glypton Studio 1.0</em> — alongside focused utilities for pixel animation and tabletop RPG maps.
       </div>
 
       <div class="projects-grid">
 
-        <!-- 1. THE BOSANA TALES -->
-        <article id="bosana-tales" class="project-card">
+        <!-- 1. MESHWRIGHT3D 1.4 (FLAGSHIP LIVE) -->
+        <article id="meshwright" class="project-card flagship-live">
           <div>
             <div class="card-top">
-              <span class="badge badge-green">Out Now • Free</span>
-              <span class="badge badge-amber">Retro RPG • First Game</span>
+              <div class="badge-group">
+                <span class="badge badge-green"><span class="status-dot"></span>Published</span>
+                <span class="badge badge-amber">v1.4</span>
+              </div>
+              <span class="badge badge-cyan">3D Modeling &amp; Retopology</span>
             </div>
-            <h3>The Bosana Tales</h3>
-            <p>
-              My very first complete game, born right after finishing Udemy courses and working through
-              <strong>Sheepolution's How to LÖVE</strong>. What started as a single, sprawling monolithic file
-              slowly evolved into a clean, modular RPG architecture as I refactored and decoupled combat,
-              procedural floors, inventory, dialogues, skills, and persistence piece by piece.
-            </p>
-            <p>
-              Inspired by classic turn-based dungeon crawlers, it features 36 procedural floors across 6 biomes,
-              freeform character building, d6 combat, and zero copyrighted IP.
-            </p>
-            <div class="tag-row">
-              <span class="tag">LÖVE 11.5</span>
-              <span class="tag">Procedural Dungeon</span>
-              <span class="tag">Turn-Based</span>
+
+            <div class="tool-layout">
+              <div class="tool-thumb" data-lightbox="assets/thumb_meshwright3d.png" data-caption="MeshWright3D 1.4 — Polygonal Modeler &amp; Retopology Studio">
+                <img src="assets/thumb_meshwright3d.png" alt="MeshWright3D 1.4 cover thumbnail" />
+              </div>
+              <div>
+                <h3>MeshWright3D 1.4</h3>
+                <p>
+                  After spending <strong>10 years as a 3D artist</strong>, I built my own polygonal modeling and
+                  retopology studio from scratch. It packs subdivision workflows, edge-loop tools, Silo-inspired
+                  quad-draw retopology, BVH raycasting, off-heap FFI undo history, and custom GLSL shading into a
+                  tiny LÖVE 11.5 package.
+                </p>
+                <p>
+                  Imports <strong>OBJ, STL, 3DS &amp; FBX (ASCII/binary)</strong>, exports OBJ/STL and native
+                  <code>.wsm</code> scenes — released as a lightweight standalone
+                  modeling and retopology companion.
+                </p>
+                <div class="tag-row">
+                  <span class="tag">LÖVE 11.5</span>
+                  <span class="tag">Quad-Draw Retopo</span>
+                  <span class="tag">OBJ / STL / 3DS / FBX</span>
+                  <span class="tag">LuaJIT FFI</span>
+                  <span class="tag">Off-Heap FFI Undo</span>
+                </div>
+              </div>
             </div>
           </div>
+
           <div class="card-actions">
-            <a href="https://oldfoolcoding.itch.io/the-bosana-tales" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Play on itch.io</a>
+            <div class="card-actions-left">
+              <a href="https://oldfoolcoding.itch.io/meshwright3d" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Get MeshWright3D on itch.io</a>
+            </div>
           </div>
         </article>
 
-        <!-- 2. CODE VAULT STUDIO -->
-        <article id="code-vault" class="project-card">
+        <!-- 2. SPLASH 3D PAINTER 1.0 -->
+        <article id="splash-painter" class="project-card">
           <div>
             <div class="card-top">
-              <span class="badge badge-cyan">Developer Utility</span>
+              <div class="badge-group">
+                <span class="badge badge-green"><span class="status-dot"></span>Published</span>
+                <span class="badge badge-blue">v1.0</span>
+              </div>
+              <span class="badge badge-amber">Multi-Object PBR Studio</span>
             </div>
-            <h3>Code Vault Studio</h3>
-            <p>
-              I kept catching myself jotting down reusable functions, math formulas, and tricky syntax on scraps
-              of paper scattered across my desk. Instead of losing another good idea to a coffee stain, I built
-              a dedicated digital <strong>snippet vault</strong>.
-            </p>
-            <p>
-              Code Vault Studio turns those loose notes into a fast, searchable, always-at-hand library of
-              battle-tested code blocks — built to keep your best patterns one click away while you work.
-            </p>
-            <div class="tag-row">
-              <span class="tag">Snippet Manager</span>
-              <span class="tag">Fast Search</span>
-              <span class="tag">Offline-First</span>
+
+            <div class="tool-layout">
+              <div class="tool-thumb" data-lightbox="assets/thumb_splash_3d_painter.png" data-caption="Splash 3D Painter 1.0 — Multi-Object PBR Studio">
+                <img src="assets/thumb_splash_3d_painter.png" alt="Splash 3D Painter 1.0 cover thumbnail" loading="lazy" />
+              </div>
+              <div>
+                <h3>Splash 3D Painter 1.0</h3>
+                <p>
+                  A real-time PBR 3D painting and texturing tool built in Lua/LuaJIT on LÖVE 11.5. Paint directly
+                  on multi-object meshes with layered multi-channel materials, GPU-accelerated ambient occlusion
+                  baking, and custom binary mesh importers/exporters.
+                </p>
+                <div class="tag-row">
+                  <span class="tag">PBR Painting</span>
+                  <span class="tag">Material Layers</span>
+                  <span class="tag">GPU AO Baking</span>
+                  <span class="tag">LuaJIT</span>
+                </div>
+              </div>
             </div>
           </div>
+
           <div class="card-actions">
-            <a href="https://oldfoolcoding.itch.io/code-vault-studio" target="_blank" rel="noopener noreferrer" class="btn btn-sm">itch.io</a>
+            <!-- TODO: replace with direct Splash 3D Painter 1.0 itch.io URL -->
+            <a href="https://oldfoolcoding.itch.io/" target="_blank" rel="noopener noreferrer" class="btn btn-sm">View on itch.io</a>
           </div>
         </article>
 
-        <!-- 3. OLD FOOL'S IDE (FEATURED / READY) -->
-        <article id="old-fools-ide" class="project-card featured">
+        <!-- 3. ZAPPER UV STUDIO 1.2 -->
+        <article id="zapper-uv" class="project-card">
           <div>
             <div class="card-top">
-              <span class="badge badge-green">Ready &amp; Available</span>
-              <span class="badge badge-blue">Lua • Luau • Kotlin</span>
+              <div class="badge-group">
+                <span class="badge badge-green"><span class="status-dot"></span>Published</span>
+                <span class="badge badge-cyan">v1.2</span>
+              </div>
+              <span class="badge badge-amber">UV Unwrapping</span>
             </div>
-            <h3>Old Fool's IDE</h3>
-            <p>
-              A finished, zero-bloat workstation IDE built in pure Lua and LÖVE2D for developers who want
-              instant startup, crisp beveled panels, integrated Lua terminal execution (<code>F7</code>),
-              one-key Roblox Rojo live-sync (<code>F6</code> / <code>F5</code>), and async background Kotlin/Gradle builds —
-              without gigabytes of Electron overhead.
-            </p>
-            <div class="tag-row">
-              <span class="tag">Split-Screen (F2)</span>
-              <span class="tag">Integrated Terminal (F3)</span>
-              <span class="tag">Rojo Live-Sync</span>
-              <span class="tag">Async Kotlin Builds</span>
-              <span class="tag">Linux • Windows • macOS</span>
+
+            <div class="tool-layout">
+              <div class="tool-thumb" data-lightbox="assets/thumb_zapper_uv_studio.jpg" data-caption="Zapper UV Studio 1.2 — 3D UV Unwrapping &amp; Mesh Prep">
+                <img src="assets/thumb_zapper_uv_studio.jpg" alt="Zapper UV Studio 1.2 cover thumbnail" loading="lazy" />
+              </div>
+              <div>
+                <h3>Zapper UV Studio 1.2</h3>
+                <p>
+                  A dedicated desktop tool for 3D UV unwrapping and mesh preparation built on LÖVE 11.5.
+                  Powered by half-edge data structures with synchronized 3D and 2D UV viewports to mark seams,
+                  unwrap cleanly, and prepare models for painting.
+                </p>
+                <div class="tag-row">
+                  <span class="tag">Half-Edge Mesh</span>
+                  <span class="tag">Synced 3D / 2D UV</span>
+                  <span class="tag">Mesh Prep</span>
+                </div>
+              </div>
             </div>
           </div>
+
           <div class="card-actions">
-            <a href="https://github.com/velhotolo/oldfoolside/releases/tag/IDE" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Download Linux, Windows and Mac</a>
+            <!-- TODO: replace with direct Zapper UV Studio 1.2 itch.io URL -->
+            <a href="https://oldfoolcoding.itch.io/" target="_blank" rel="noopener noreferrer" class="btn btn-sm">View on itch.io</a>
           </div>
         </article>
 
-        <!-- 4. MESHWRIGHT 3D -->
-        <article id="meshwright" class="project-card">
+        <!-- 4. SPRITE SMITH v1.0 -->
+        <article id="spritesmith" class="project-card">
           <div>
             <div class="card-top">
-              <span class="badge badge-amber">3D Modeling • Free</span>
+              <div class="badge-group">
+                <span class="badge badge-green"><span class="status-dot"></span>Published</span>
+                <span class="badge badge-amber">v1.0</span>
+              </div>
+              <span class="badge badge-purple">Animation + Onion Skin</span>
             </div>
-            <h3>MeshWright 3D</h3>
-            <p>
-              After spending <strong>10 years as a 3D artist</strong>, I finally had the chance to build my own
-              polygonal modeling and retopology tool from scratch. It packs classic subdivision workflows,
-              edge-loop tools, live-surface retopology, and custom GLSL shading into a lean LÖVE2D package.
-            </p>
-            <p>
-              I originally planned to sell MeshWright 3D — but looking at giants like Blender, Silo, and other
-              established tools, I decided to <strong>release it completely for free</strong> so anyone can pick it up,
-              learn from it, or use it as a lightweight modeling companion.
-            </p>
-            <div class="tag-row">
-              <span class="tag">Polygonal Modeling</span>
-              <span class="tag">Quad-Draw Retopo</span>
-              <span class="tag">LuaJIT FFI</span>
+
+            <div class="tool-layout">
+              <div class="tool-thumb" data-lightbox="assets/thumb_spritesmith.png" data-caption="Sprite Smith v1.0 — Pixel Art Animation &amp; Onion Skin">
+                <img src="assets/thumb_spritesmith.png" alt="Sprite Smith v1.0 cover thumbnail" loading="lazy" />
+              </div>
+              <div>
+                <h3>Sprite Smith v1.0</h3>
+                <p>
+                  A modular pixel art and frame-by-frame animation editor built with zero external dependencies.
+                  Includes a Layers &times; Frames timeline with onion skinning, live animation preview, HSV color
+                  picker, deterministic pixel tools (pencil, eraser, fill, picker, line, rect), <code>.pxf</code>
+                  project files, and PNG export.
+                </p>
+                <div class="tag-row">
+                  <span class="tag">Timeline &amp; Onion Skin</span>
+                  <span class="tag">Zero Dependencies</span>
+                  <span class="tag">.pxf / PNG</span>
+                </div>
+              </div>
             </div>
           </div>
+
           <div class="card-actions">
-            <a href="https://oldfoolcoding.itch.io/meshwright3d" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Get it Free</a>
+            <!-- TODO: replace with direct Sprite Smith v1.0 itch.io URL -->
+            <a href="https://oldfoolcoding.itch.io/" target="_blank" rel="noopener noreferrer" class="btn btn-sm">View on itch.io</a>
           </div>
         </article>
 
-        <!-- 5. SCULPTIZER STUDIO -->
-        <article id="sculptizer" class="project-card">
+        <!-- 5. DUNGEON CREATOR v1.2 -->
+        <article id="dungeon-creator" class="project-card">
           <div>
             <div class="card-top">
-              <span class="badge badge-purple">Experimental Lab</span>
+              <div class="badge-group">
+                <span class="badge badge-green"><span class="status-dot"></span>Published</span>
+                <span class="badge badge-amber">v1.2</span>
+              </div>
+              <span class="badge badge-blue">Tabletop RPG Tool</span>
             </div>
-            <h3>Sculptizer Studio</h3>
-            <p>
-              An open technical experiment pushing how far a lightweight LuaJIT + LÖVE2D engine can go with
-              real-time 3D digital sculpting. I'm actively testing flat <strong>FFI memory buffers</strong>,
-              real-time brush falloffs, dynamic vertex &amp; normal recalculation, and fast GPU mesh uploads.
-            </p>
-            <p>
-              Because it's a live playground for 3D tech, <strong>the more people test it, push it, and share feedback,
-              the better it gets</strong>.
-            </p>
-            <div class="tag-row">
-              <span class="tag">3D Sculpting</span>
-              <span class="tag">LuaJIT FFI</span>
-              <span class="tag">GLSL Shaders</span>
-              <span class="tag">Open Testing</span>
+
+            <div class="tool-layout">
+              <div class="tool-thumb" data-lightbox="assets/thumb_dungeon_creator.png" data-caption="Dungeon Creator v1.2 — Procedural Maps for Tabletop RPG">
+                <img src="assets/thumb_dungeon_creator.png" alt="Dungeon Creator v1.2 cover thumbnail" loading="lazy" />
+              </div>
+              <div>
+                <h3>Dungeon Creator v1.2</h3>
+                <p>
+                  A lightweight generator for <strong>procedural maps for tabletop RPGs</strong>. Quickly spin up
+                  interconnected rooms, corridors, and parchment-style dungeon layouts ready to bring straight to
+                  your game table.
+                </p>
+                <div class="tag-row">
+                  <span class="tag">Procedural Maps</span>
+                  <span class="tag">Tabletop RPG</span>
+                  <span class="tag">LÖVE 11.5</span>
+                </div>
+              </div>
             </div>
           </div>
+
           <div class="card-actions">
-            <a href="https://github.com/velhotolo/Sculptizer/releases/tag/sculpting" target="_blank" rel="noopener noreferrer" class="btn btn-sm">Try the Experiment</a>
+            <!-- TODO: replace with direct Dungeon Creator v1.2 itch.io URL -->
+            <a href="https://oldfoolcoding.itch.io/" target="_blank" rel="noopener noreferrer" class="btn btn-sm">View on itch.io</a>
           </div>
         </article>
 
@@ -844,7 +1312,7 @@
       <div class="section-head">
         <div>
           <h2>Support <span>The Old Fool</span></h2>
-          <p>Free tools, open experiments, and independent games.</p>
+          <p>Lightweight indie tools built without corporate backing.</p>
         </div>
       </div>
 
@@ -852,9 +1320,9 @@
         <div>
           <h3>Keep the indie workshop running.</h3>
           <p>
-            Most of my tools are free and built independently with zero corporate backing. If any of these
-            projects helped your workflow, inspired your own game, or saved you time, consider buying me a
-            coffee or sending a donation. Every contribution directly funds new features, fixes, and future releases.
+            If any of these tools helped your 3D workflow, pixel art, or tabletop prep — or if you're excited
+            for <strong>Glypton Studio 1.0</strong> — consider buying me a coffee or sending a donation.
+            Every contribution directly funds updates, bug fixes, and further study.
           </p>
         </div>
 
@@ -886,10 +1354,19 @@
 
   </main>
 
+  <!-- LIGHTBOX MODAL -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image Preview">
+    <button type="button" class="lightbox-close" id="lightboxClose">Close [Esc]</button>
+    <div class="lightbox-inner">
+      <img id="lightboxImg" src="" alt="" />
+      <div class="lightbox-caption" id="lightboxCaption"></div>
+    </div>
+  </div>
+
   <!-- FOOTER -->
   <footer>
     <div class="footer-inner">
-      <div><strong>The Old Fool</strong> — Indie Games, 3D Tools &amp; Lightweight Software</div>
+      <div><strong>The Old Fool</strong> — 3D Tools, Creative Utilities &amp; Lightweight Software</div>
       <div class="social-bar">
         <a class="social-icon" href="https://oldfoolcoding.itch.io/" target="_blank" rel="noopener noreferrer" title="itch.io" aria-label="itch.io">
           <svg viewBox="0 0 24 24"><path d="M3.13 1.34C2.08 1.96 1.04 3.43 1 4.5v1.3c0 1.65 1.38 3.1 2.9 3.1 1.66 0 3.04-1.38 3.04-3.02 0 1.64 1.34 3.02 3 3.02s2.95-1.38 2.95-3.02c0 1.64 1.38 3.02 3.04 3.02 1.66 0 2.99-1.38 2.99-3.02 0 1.64 1.38 3.02 2.9 3.02 1.52 0 2.9-1.45 2.9-3.1V4.5c-.04-1.07-1.08-2.54-2.13-3.16C20.54.82 16.58.78 12 .78c-4.58 0-8.54.04-8.87.56zM12 10.6c-.92 1.15-2.37 1.7-3.65 1.7-1.26 0-2.4-.56-3.14-1.56-.52.66-1.26 1.14-2.08 1.36-.12 2.4-.2 6.8.32 8.7.56 1.98 3.44 2.42 8.55 2.42s7.99-.44 8.55-2.42c.52-1.9.44-6.3.32-8.7-.82-.22-1.56-.7-2.08-1.36-.74 1-1.88 1.56-3.14 1.56-1.28 0-2.73-.55-3.65-1.7zm-3.1 2.75h1.85v1.85h2.5v-1.85h1.85v4.8h-1.85v-1.4h-2.5v1.4H8.9v-4.8z"/></svg>
@@ -903,7 +1380,6 @@
         <a class="social-icon" href="https://www.reddit.com/user/oldfoolcoding/" target="_blank" rel="noopener noreferrer" title="Reddit" aria-label="Reddit">
           <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5.8 11.33c.03.22.05.45.05.68 0 2.74-3.19 4.96-7.12 4.96S3.6 16.75 3.6 14.01c0-.23.02-.46.06-.68a1.48 1.48 0 0 1-.66-1.23 1.5 1.5 0 0 1 2.55-1.08 7.36 7.36 0 0 1 4.02-1.26l.76-3.57a.36.36 0 0 1 .43-.28l2.52.53a1.08 1.08 0 1 1-.14.71l-2.2-.46-.67 3.16a7.3 7.3 0 0 1 3.92 1.25 1.5 1.5 0 0 1 2.56 1.08c0 .5-.25.95-.65 1.17zM9.4 13.1a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zm5.2 0a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zm-4.55 3.6c-.18-.18-.18-.47 0-.65.18-.18.47-.18.65 0 .64.64 1.96.69 2.6 0 .18-.18.47-.18.65 0 .18.18.18.47 0 .65-.98.98-2.92.98-3.9 0z"/></svg>
         </a>
-        <!-- Mastodon -->
         <a class="social-icon" rel="me" href="https://mastodon.gamedev.place/@oldfoolcoding" target="_blank" title="Mastodon" aria-label="Mastodon">
           <svg viewBox="0 0 24 24"><path d="M21.327 8.566c0-4.339-2.843-5.61-2.843-5.61-1.433-.658-3.894-.935-6.451-.956h-.063c-2.557.021-5.016.298-6.45.956 0 0-2.843 1.272-2.843 5.61 0 .993-.019 2.181.012 3.441.103 4.243.778 8.425 4.701 9.463 1.809.479 3.362.579 4.612.51 2.268-.126 3.541-.809 3.541-.809l-.075-1.646s-1.621.511-3.441.449c-1.804-.062-3.707-.194-3.999-2.409a4.523 4.523 0 0 1-.04-.621s1.77.433 4.014.536c1.372.063 2.658-.08 3.965-.236 2.506-.299 4.688-1.843 4.962-3.254.434-2.223.398-5.424.398-5.424zm-3.353 5.59h-2.081V9.057c0-1.075-.452-1.62-1.357-1.62-1 0-1.501.647-1.501 1.927v2.791h-2.069V9.364c0-1.28-.501-1.927-1.502-1.927-.905 0-1.357.546-1.357 1.62v5.099H6.026V8.903c0-1.074.273-1.927.823-2.558.566-.631 1.307-.955 2.228-.955 1.065 0 1.872.409 2.405 1.228l.518.869.519-.869c.533-.819 1.34-1.228 2.405-1.228.92 0 1.662.324 2.228.955.55.631.822 1.484.822 2.558v5.253z"/></svg>
           <span class="sr-only">Mastodon</span>
@@ -919,14 +1395,59 @@
   </footer>
 
   <script>
+    // Copy PIX key with fallback for file:// previews
     const copyPixBtn = document.getElementById("copyPixBtn");
     const pixKeyText = document.getElementById("pixKeyText");
+    function showCopied() {
+      const prev = copyPixBtn.textContent;
+      copyPixBtn.textContent = "Copied!";
+      setTimeout(() => { copyPixBtn.textContent = prev; }, 1800);
+    }
     copyPixBtn.addEventListener("click", () => {
-      navigator.clipboard.writeText(pixKeyText.textContent.trim()).then(() => {
-        const prev = copyPixBtn.textContent;
-        copyPixBtn.textContent = "Copied!";
-        setTimeout(() => { copyPixBtn.textContent = prev; }, 1800);
+      const text = pixKeyText.textContent.trim();
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(showCopied).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    });
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); showCopied(); } catch (_) {}
+      document.body.removeChild(ta);
+    }
+
+    // Lightbox modal for tool thumbnails & Glypton captures
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImg = document.getElementById("lightboxImg");
+    const lightboxCaption = document.getElementById("lightboxCaption");
+    const lightboxClose = document.getElementById("lightboxClose");
+
+    function closeLightbox() {
+      lightbox.classList.remove("open");
+      lightboxImg.src = "";
+    }
+
+    document.querySelectorAll("[data-lightbox]").forEach((el) => {
+      el.addEventListener("click", () => {
+        lightboxImg.src = el.getAttribute("data-lightbox");
+        lightboxImg.alt = el.getAttribute("data-caption") || "";
+        lightboxCaption.textContent = el.getAttribute("data-caption") || "";
+        lightbox.classList.add("open");
       });
+    });
+
+    lightboxClose.addEventListener("click", closeLightbox);
+    lightbox.addEventListener("click", (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && lightbox.classList.contains("open")) closeLightbox();
     });
   </script>
 </body>
